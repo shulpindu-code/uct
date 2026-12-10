@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Аналитика длительности этапов разработки</title>
-
+<title>Длительность этапов разработки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -12,98 +11,83 @@
 </head>
 <body>
 
-<!-- ВЕРХНЯЯ ПАНЕЛЬ -->
 <header class="topbar">
   <div class="topbar__inner">
     <div class="topbar__brand">
       <span class="topbar__mark">▮</span>
       <span class="topbar__title">ДЛИТЕЛЬНОСТЬ ЭТАПОВ РАЗРАБОТКИ</span>
     </div>
-    <div class="topbar__meta">3 направления · 5 этапов · целевые значения</div>
+    <div class="topbar__meta">Аналитика · Целевая схема</div>
   </div>
 </header>
 
 <main class="container">
+  <!-- Переключатель направлений -->
+  <nav class="direction-switch" id="directionSwitch"></nav>
 
-  <!-- ПЕРЕКЛЮЧАТЕЛЬ НАПРАВЛЕНИЙ -->
-  <nav class="direction-switch" id="directionSwitch" aria-label="Направление"></nav>
-
-  <!-- ЗАГОЛОВОК НАПРАВЛЕНИЯ -->
+  <!-- Заголовок направления -->
   <section class="hero">
     <h1 class="hero__title" id="heroTitle">—</h1>
     <p class="hero__source" id="heroSource">—</p>
   </section>
 
-  <!-- СВОДКА -->
-  <section class="summary" id="summary"></section>
+  <!-- НОВЫЙ ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ (Аналитика / Целевая схема) -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="current">Текущая аналитика</button>
+    <button class="mode-tab" data-mode="target">Целевая схема</button>
+  </div>
 
-  <!-- ГАНТ-КАРУСЕЛЬ -->
-  <section class="gantt-chart-wrapper">
-    <div class="gantt-chart-controls">
-      <button class="gantt-chart-nav" id="chartPrev" aria-label="Предыдущая диаграмма">←</button>
-      <div class="gantt-chart-dots" id="chartDots"></div>
-      <button class="gantt-chart-nav" id="chartNext" aria-label="Следующая диаграмма">→</button>
-    </div>
-    <div class="gantt-chart-slider" id="chartSlider">
-      <div class="gantt-chart-slide">
-        <div class="gantt-chart-title">01 — Длительность по этапам (критический путь)</div>
-        <div class="gantt-chart-inner" id="ganttChartOverview"></div>
+  <!-- БЛОК 1: ТЕКУЩАЯ АНАЛИТИКА -->
+  <div id="viewCurrent" class="view-block active">
+    <section class="summary" id="summary"></section>
+    
+    <section class="gantt-chart-wrapper">
+      <div class="gantt-chart-controls">
+        <button class="gantt-chart-nav" id="chartPrev">←</button>
+        <div class="gantt-chart-dots" id="chartDots"></div>
+        <button class="gantt-chart-nav" id="chartNext">→</button>
       </div>
-      <div class="gantt-chart-slide">
-        <div class="gantt-chart-title">02 — Объём трудозатрат (сумма шагов)</div>
-        <div class="gantt-chart-inner" id="ganttChartEffort"></div>
+      <div class="gantt-chart-slider" id="chartSlider">
+        <div class="gantt-chart-slide">
+          <div class="gantt-chart-title">01 — Длительность по этапам (критический путь)</div>
+          <div class="gantt-chart-inner" id="ganttChartOverview"></div>
+        </div>
+        <div class="gantt-chart-slide">
+          <div class="gantt-chart-title">02 — Объём трудозатрат (сумма шагов)</div>
+          <div class="gantt-chart-inner" id="ganttChartEffort"></div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ФИЛЬТРЫ -->
-  <section class="filters">
-    <div class="filter-group">
-      <label><input type="checkbox" id="filterOptional" checked> Показывать опциональные шаги</label>
-    </div>
-    <div class="filter-group">
-      <label for="viewMode">Вид:</label>
-      <select id="viewMode">
-        <option value="step">По шагам</option>
-        <option value="stage">По этапам (сумма)</option>
-      </select>
-    </div>
-    <div class="filter-group">
-      <label for="sortMode">Сортировка:</label>
-      <select id="sortMode">
-        <option value="stage">По порядку этапов</option>
-        <option value="duration">По длительности ↓</option>
-        <option value="importance">По важности</option>
-      </select>
-    </div>
-  </section>
+    <section class="filters">
+      <div class="filter-group">
+        <label><input type="checkbox" id="filterOptional" checked> Показывать опциональные шаги</label>
+      </div>
+      <div class="filter-group">
+        <label for="sortMode">Сортировка:</label>
+        <select id="sortMode">
+          <option value="stage">По порядку этапов</option>
+          <option value="duration">По длительности ↓</option>
+        </select>
+      </div>
+    </section>
 
-  <!-- СПИСОК ЭТАПОВ -->
-  <section class="gantt" id="gantt"></section>
+    <section class="gantt" id="gantt"></section>
+  </div>
 
-  <!-- ЛЕГЕНДА -->
-  <section class="legend">
-    <h3>Обозначения</h3>
-    <div class="legend-items">
-      <span class="legend-item"><span class="swatch mandatory"></span>Обязательный шаг</span>
-      <span class="legend-item"><span class="swatch optional"></span>Опциональный шаг</span>
-      <span class="legend-item"><span class="swatch parallel"></span>Можно параллелить</span>
-      <span class="legend-item"><span class="swatch target"></span>Целевая длительность</span>
+  <!-- БЛОК 2: ЦЕЛЕВАЯ СХЕМА (Flowchart) -->
+  <div id="viewTarget" class="view-block">
+    <div class="target-flow-wrapper" id="targetFlow">
+      <!-- Схема будет рендериться через JS -->
     </div>
-    <p class="note">
-      Этапы унифицированы по вкладке «Ганта» (Ускорение разработки).
-      Целевая длительность — колонка «Целевая длительность, р/д».
-      Предложения по ускорению — колонка «Как ускоряем».
-      Диаграмма «Обзор» учитывает параллельность; «Объём» суммирует все обязательные шаги.
-    </p>
-  </section>
+  </div>
 
 </main>
 
 <footer class="footer">
   <div class="footer__inner">
-    <span>Источники: «Ускорение разработки (ЗНИ ПБиОТ)», «ЗНИ Склемин», «hr-analitika-slide»</span>
-    <span>Унификация этапов — лист «Ганта»</span>
+    <span>Источники: «Ускорение разработки», «ЗНИ Склемин», «hr-analitika-slide»</span>
+    <span>Целевые значения — лист «Ганта»</span>
   </div>
 </footer>
 
