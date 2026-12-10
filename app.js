@@ -1,5 +1,5 @@
 // ============================================================
-// ДАННЫЕ (ТОЛЬКО ТЕКУЩИЕ ЗНАЧЕНИЯ ДЛЯ РАЗДЕЛА 1)
+// ДАННЫЕ
 // ============================================================
 
 const UNIFIED_STAGES = [
@@ -16,7 +16,6 @@ const DIRECTIONS = {
     title: "Мобильные сервисы ПБиОТ",
     source: "Ускорение разработки → Общая схема (ЗНИ ПБиОТ)",
     unit: "нед.",
-    devPercent: 9,
     steps: [
       { name: "Построить/Скорректировать Vision продукта", stage: "prep", duration: 3.0, importance: "Опциональный", parallel: true, speedup: "Можно не делать в случае маленьких/понятных разработок." },
       { name: "Сформировать драфт бэклога и дорожной карты. Оценка", stage: "prep", duration: 1.0, importance: "Опциональный", parallel: false, speedup: "Автоматизировать построение дорожной карты. Шаблон с типовыми шагами." },
@@ -28,9 +27,10 @@ const DIRECTIONS = {
       { name: "Получить требования со стороны ИБ", stage: "research", duration: 2.0, importance: "Обязательный", parallel: true, speedup: "Типовой опросный лист ИКИА." },
       { name: "Проработка выделения инфраструктуры", stage: "research", duration: 12.0, importance: "Опциональный", parallel: false, speedup: "Подготовка дев-среды и автоматизация пайплайнов." },
       
+      // Разработка (isDev: true)
       { name: "Создать ЗНИ на команду СЛ исполнителя", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Стандартизировать список артефактов и формат ЗНИ." },
-      { name: "Разработка макетов, UI/UX тестирование", stage: "build", duration: 2.5, importance: "Опциональный", parallel: false, speedup: "Автоматически формировать дизайн и прототип от БТ." },
-      { name: "Разработка/настройка функционала", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, speedup: "Генерировать фронт и бэк на основании макетов и БТ." },
+      { name: "Разработка макетов, UI/UX тестирование", stage: "build", duration: 2.5, importance: "Опциональный", parallel: false, isDev: true, speedup: "Автоматически формировать дизайн и прототип от БТ." },
+      { name: "Разработка/настройка функционала", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, isDev: true, speedup: "Генерировать фронт и бэк на основании макетов и БТ." },
       { name: "Внутреннее тестирование", stage: "build", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "AI QA Tower: агенты и инструкции." },
       
       { name: "Разработка ПР по ИБ", stage: "docs", duration: 6.0, importance: "Обязательный", parallel: true, speedup: "Библиотека согласованных компонентов ИБ." },
@@ -52,7 +52,6 @@ const DIRECTIONS = {
     title: "АС СИЗ",
     source: "Ускорение разработки → ЗНИ Склемин",
     unit: "нед.",
-    devPercent: 29,
     steps: [
       { name: "Построить/Скорректировать Vision продукта", stage: "prep", duration: 3.0, importance: "Опциональный", parallel: true, speedup: "Можно не делать для маленьких разработок." },
       { name: "Сформировать драфт бэклога и дорожной карты", stage: "prep", duration: 1.0, importance: "Обязательный", parallel: false, speedup: "Шаблон дорожной карты." },
@@ -62,9 +61,10 @@ const DIRECTIONS = {
       { name: "Уточнение бэклога, критерии приёмки", stage: "research", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Шаблон критериев приёмки." },
       { name: "Подписание Заказа на разработку", stage: "research", duration: 1.0, importance: "Обязательный", parallel: false, speedup: "Шаблонизировать договор." },
       
+      // Разработка (isDev: true)
       { name: "Kick-off проектной команды", stage: "build", duration: 0.5, importance: "Обязательный", parallel: false, speedup: "Шаблон Kick-off." },
       { name: "Декомпозиция бэклога на таски", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизировать декомпозицию." },
-      { name: "Итерационное создание продукта", stage: "build", duration: 8.0, importance: "Обязательный", parallel: true, speedup: "Генерировать фронт и бэк; автоматизация пайплайнов." },
+      { name: "Итерационное создание продукта", stage: "build", duration: 8.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерировать фронт и бэк; автоматизация пайплайнов." },
       { name: "Формирование тех. документации (ТЗ-ФТТ)", stage: "build", duration: 6.0, importance: "Обязательный", parallel: true, speedup: "Предзаполнять ПР по ИБ автоматически." },
       { name: "Тестирование продукта", stage: "build", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация тестирования." },
       
@@ -79,11 +79,12 @@ const DIRECTIONS = {
     title: "HR Аналитика",
     source: "hr-analitika-slide.html",
     unit: "дн.",
-    devPercent: 9,
     steps: [
       { name: "Старт и аналитика: макеты, КСИП", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Готовые прототипы + шаблон БТ." },
       { name: "Роли и учётные записи: ЗИ, УЗ, репликация", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация ЗИ на роли." },
-      { name: "Разработка ПРИ и загрузка в SM1", stage: "docs", duration: 28, importance: "Обязательный", parallel: true, speedup: "Скилл для ПРИ, транскрибация встреч." },
+      // Разработка (isDev: true) — 8 дней из слайда (3 отрезка по 4, 2 и 2 дня)
+      { name: "Разработка (смартапп, доработка, финал)", stage: "docs", duration: 8, importance: "Обязательный", parallel: true, isDev: true, speedup: "Ускорение кодирования на 34%." },
+      { name: "Разработка ПРИ и загрузка в SM1", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Скилл для ПРИ, транскрибация встреч." },
       { name: "ИБ: ПР по ИБ, согласование ПРИ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека согласованных компонентов." },
       { name: "Тестирование фокус-группой", stage: "finish", duration: 9, importance: "Обязательный", parallel: false, speedup: "AI QA Tower, чек-листы." },
       { name: "Пауза: задач в плане нет", stage: "finish", duration: 17, importance: "Опциональный", parallel: false, speedup: "Убрать паузу за счёт параллелизации." },
@@ -150,17 +151,39 @@ function renderHero() {
 function renderSummary() {
   const d = DIRECTIONS[state.currentDirection];
   const map = byUnifiedStage(d.steps);
-  let totalBase = 0;
-  for (const [, steps] of map) totalBase += stageDuration(steps);
+  
+  let totalOverview = 0;
+  let totalEffort = 0;
+  let devOverview = 0;
+  let devEffort = 0;
+
+  for (const [, steps] of map) {
+    totalOverview += stageDuration(steps);
+    totalEffort += stageDurationEffort(steps);
+
+    // Считаем долю разработки
+    const devSteps = steps.filter(s => s.isDev && isMandatory(s));
+    // Для обзора (критический путь)
+    devOverview += stageDuration(devSteps);
+    // Для объема (сумма)
+    devEffort += stageDurationEffort(devSteps);
+  }
+
+  const devPercentOverview = totalOverview > 0 ? (devOverview / totalOverview) * 100 : 0;
+  const devPercentEffort = totalEffort > 0 ? (devEffort / totalEffort) * 100 : 0;
 
   document.getElementById("summary").innerHTML = `
     <div class="summary-card">
       <div class="label">Суммарная длительность</div>
-      <div class="value">${fmt(totalBase)} <small>${d.unit}</small></div>
+      <div class="value">${fmt(totalOverview)} <small>${d.unit}</small></div>
     </div>
     <div class="summary-card">
-      <div class="label">Доля разработки</div>
-      <div class="value">${d.devPercent}%</div>
+      <div class="label">Доля разработки (Крит. путь)</div>
+      <div class="value">${devPercentOverview.toFixed(0)}% <small>(${fmt(devOverview)} ${d.unit})</small></div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Доля разработки (Объем)</div>
+      <div class="value">${devPercentEffort.toFixed(0)}% <small>(${fmt(devEffort)} ${d.unit})</small></div>
     </div>
     <div class="summary-card is-accent">
       <div class="label">Главный вывод</div>
@@ -324,11 +347,10 @@ function initCarousel() {
 // РЕНДЕР: ЦЕЛЕВОЙ ПРОЦЕСС
 // ============================================================
 function renderTargetProcess() {
-  // 1. Рендер целевого Ганта (используем усредненные данные из UNIFIED_STAGES)
   const targetRows = UNIFIED_STAGES.map(stage => ({
     name: stage.name,
     durBase: stage.targetDays,
-    leftPct: 0, // посчитаем ниже
+    leftPct: 0,
     widthPct: 0
   }));
 
@@ -360,9 +382,8 @@ function renderTargetProcess() {
     <div class="gantt-chart-total"><span>Итого по всем этапам</span><span class="gantt-chart-total-value">${fmt(totalTarget)} р.д.</span></div>
   `;
 
-  // 2. Рендер блок-схемы
   const container = document.getElementById("targetFlow");
-  const scheme = TARGET_SCHEME["pbot"] || []; // Используем схему ПБиОТ как базовую
+  const scheme = TARGET_SCHEME["pbot"] || [];
 
   const html = scheme.map((node, index) => {
     const isLast = index === scheme.length - 1;
@@ -471,7 +492,6 @@ function renderAll() {
 function init() {
   renderAll();
 
-  // Переключение глобальных разделов
   document.querySelectorAll(".global-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".global-tab").forEach(t => t.classList.remove("active"));
@@ -483,7 +503,6 @@ function init() {
     });
   });
 
-  // Переключение направлений
   document.getElementById("directionSwitch").addEventListener("click", (e) => {
     const btn = e.target.closest(".direction-switch__btn");
     if (btn) {
