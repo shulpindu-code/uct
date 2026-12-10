@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Длительность этапов разработки</title>
+<title>Ускорение разработки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -14,10 +14,14 @@
 <header class="topbar">
   <div class="topbar__inner">
     <div class="topbar__brand">
-      <span class="topbar__mark">▮</span>
-      <span class="topbar__title">АНАЛИТИКА ЭТАПОВ РАЗРАБОТКИ</span>
+      <span class="topbar__mark">Ускорение разработки</span>
     </div>
-    <div class="topbar__meta">ТЕКУЩЕЕ СОСТОЯНИЕ · ЦЕЛЕВОЙ ПРОЦЕСС</div>
+    <div class="topbar__nav">
+      <a href="#" class="topbar__link active">Сводка</a>
+      <a href="#" class="topbar__link">Мобильные сервисы ПБиОТ</a>
+      <a href="#" class="topbar__link">АС СИЗ</a>
+      <a href="#" class="topbar__link">HR-аналитика</a>
+    </div>
   </div>
 </header>
 
@@ -31,10 +35,25 @@
 
   <!-- РАЗДЕЛ 1: ТЕКУЩЕЕ СОСТОЯНИЕ -->
   <div id="viewCurrent" class="view-section active">
+    
+    <!-- МАСТХЕД (ГЛАВНЫЙ ВЫВОД) -->
+    <section class="masthead">
+      <h1 class="masthead__title">Разработка —<br>не главная<br>часть срока</h1>
+      <div class="masthead__bottom">
+        <div class="masthead__summary" id="mastheadSummary">
+          <!-- Динамический текст -->
+        </div>
+        <div class="masthead__desc">
+          Аналитика по мобильным сервисам ПБиОТ, АС СИЗ и HR-аналитике: из чего складывается срок, где он определяется не кодом и что меняется в целевом плане.
+        </div>
+      </div>
+    </section>
+
+    <!-- ВЫБОР НАПРАВЛЕНИЯ -->
     <nav class="direction-switch" id="directionSwitch"></nav>
     
     <section class="hero">
-      <h1 class="hero__title" id="heroTitle">—</h1>
+      <h2 class="hero__title" id="heroTitle">—</h2>
       <p class="hero__source" id="heroSource">—</p>
     </section>
 
@@ -68,13 +87,11 @@
       <p>Оптимизированные этапы и предложения по ускорению</p>
     </div>
 
-    <!-- Ганта с целевыми значениями -->
     <section class="gantt-chart-wrapper" style="margin-top: 32px;">
       <div class="gantt-chart-title" style="padding: 16px 0 0 0;">Целевая диаграмма Ганта</div>
       <div class="gantt-chart-inner" id="targetGanttChart" style="padding-bottom: 24px;"></div>
     </section>
 
-    <!-- Блок-схема -->
     <div class="target-flow-wrapper" id="targetFlow"></div>
   </div>
 
