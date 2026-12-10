@@ -89,15 +89,41 @@ const DIRECTIONS = {
   },
 };
 
-const TARGET_SCHEME = {
-  pbot: [
-    { title: "Подготовительный", time: "0,5 р/д", sub: [ { name: "Проработать оценку и выделение ресурсов", time: "0,5 р/д" }, { name: "Заключить договор", time: "0 р/д" } ] },
-    { title: "Проработка", time: "4 р/д", sub: [ { name: "Сформировать и согласовать бизнес требования", time: "3 р/д" }, { name: "Разработать макеты (UI/UX)", time: "1 р/д" }, { name: "Согласовать Лист ИКИА, получить требования ИБ", time: "1 р/д" }, { name: "Согласовать инициативу с архитектурой", time: "1 р/д" }, { name: "Заполнить и согласовать карточку прототипа", time: "1 р/д" }, { name: "Проработать инфраструктуры", time: "? р/д", dashed: true } ] },
-    { title: "Реализация", time: "10 р/д", sub: [ { name: "Разработка", time: "10 р/д" }, { name: "Тестирование", time: "10 р/д" } ] },
-    { title: "Подготовка артефактов", time: "15 р/д", isAccent: true, sub: [ { name: "Разработка и согласование ПР по ИБ", time: "15 р/д" }, { name: "Разработка и согласование ПР по интеграции", time: "15 р/д" }, { name: "Разработка/обновление экспл. документации", time: "1 р/д" } ] },
-    { title: "Завершение", time: "1 р/д", sub: [ { name: "ПСИ", time: "1 р/д" }, { name: "Оценка результатов прототипирования", time: "—" } ] }
-  ]
-};
+// Данные для новой целевой диаграммы (из вашего скриншота)
+const TARGET_GANTT_DATA = [
+  { group: "Подготовительный", items: [
+    { name: "Индикативная оценка", val: 0.5, type: "dev" },
+    { name: "Заключение договора", val: 0, type: "dev" }
+  ]},
+  { group: "Проработка", items: [
+    { name: "Бизнес-требования", val: 3, type: "dev" },
+    { name: "Макеты (UI/UX)", val: 1, type: "setup" },
+    { name: "Лист ИКИА, требования ИБ", val: 1, type: "dev" },
+    { name: "Проработка с архитектурой и СЛ", val: 1, type: "dev" },
+    { name: "Карточка прототипа", val: 1, type: "dev" }
+  ]},
+  { group: "Реализация", items: [
+    { name: "Разработка", val: 10, type: "dev" },
+    { name: "Тестирование", val: 10, type: "test" }
+  ]},
+  { group: "Подготовка артефактов", items: [
+    { name: "ПР по ИБ", val: 15, type: "doc" },
+    { name: "ПР по интеграции", val: 15, type: "doc" },
+    { name: "Эксплуатационная документация", val: 1, type: "setup" }
+  ]},
+  { group: "Завершение", items: [
+    { name: "Проведение ПСИ", val: 0.5, type: "doc" },
+    { name: "Оценка результатов, согласование карточки", val: 0.5, type: "doc" }
+  ]}
+];
+
+const TARGET_IMPROVEMENTS = [
+  { title: "Подготовительный этап", text: "Собираем библиотеку типовых кейсов, оценкой трудозатрат. Выделением в разрезе компетенций и возможными отклонениями. Разрабатываем агента для проработки уникальных случаев. Собираем всё в self-service калькулятор, учитывающий ресурсный план." },
+  { title: "Проработка (БТ, Макеты, ИБ, Архитектура)", text: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Согласованный ИКИА предзаполняется автоматически." },
+  { title: "Реализация (Разработка и Тестирование)", text: "Генерируем фронт и бэк на основании макетов и БТ. Пишем спеки и правила для кодогенерации. Используем единый комплект AI QA Tower: AI-агентов и готовые инструкции по запуску QA-пайплайнов." },
+  { title: "Подготовка артефактов (ПР по ИБ, Интеграции, Документация)", text: "Дополняем генератор документов библиотекой заранее согласованных типовых компонентов ИБ. Скилл для подготовки ПРИ (транскрибация встреч). Генерируем документацию на основании проекта." },
+  { title: "Завершение (ПСИ)", text: "Переиспользуем компоненты с согласованными настройками ИБ. Доказательства выполнения требований (протоколы, выгрузки) заранее формируем на стенде и направляем в ИБ. Готовим черновик программы ПСИ параллельно с разработкой." }
+];
 
 const state = {
   currentDirection: "pbot",
@@ -114,12 +140,10 @@ function byUnifiedStage(steps) {
   return map;
 }
 
-// Суммарный объем (простая сумма всех обязательных)
 function stageDurationEffort(steps) {
   return steps.filter(isMandatory).filter(s => s.duration != null).reduce((a, s) => a + s.duration, 0);
 }
 
-// Критический путь (с учетом параллельности)
 function stageDuration(steps) {
   const valid = steps.filter(isMandatory).filter(s => s.duration != null);
   if (!valid.length) return 0;
@@ -138,20 +162,17 @@ function renderMasthead() {
   for (const key in DIRECTIONS) {
     const d = DIRECTIONS[key];
     const map = byUnifiedStage(d.steps);
-    
     let totalBase = 0;
     let devBase = 0;
     for (const [, steps] of map) {
       totalBase += stageDuration(steps);
       devBase += stageDuration(steps.filter(s => s.isDev));
     }
-    
     if (totalBase > 0) {
       percentages.push((devBase / totalBase) * 100);
     }
   }
 
-  // Используем Math.round вместо Math.floor, чтобы не срезать точные значения
   const minPercent = Math.round(Math.min(...percentages));
   const maxPercent = Math.round(Math.max(...percentages));
 
@@ -160,9 +181,6 @@ function renderMasthead() {
   `;
 }
 
-// ============================================================
-// ОСТАЛЬНОЙ РЕНДЕР
-// ============================================================
 function renderDirectionSwitch() {
   const el = document.getElementById("directionSwitch");
   el.innerHTML = Object.keys(DIRECTIONS).map((key, i) => {
@@ -366,47 +384,22 @@ function initCarousel() {
   setTimeout(updateNav, 100);
 }
 
+// ============================================================
+// РЕНДЕР: ЦЕЛЕВОЙ ПРОЦЕСС
+// ============================================================
 function renderTargetProcess() {
-  const targetRows = UNIFIED_STAGES.map(stage => ({
-    name: stage.name,
-    durBase: stage.targetDays,
-    leftPct: 0,
-    widthPct: 0
-  }));
+  // 1. Рендер схемы
+  const schemeContainer = document.getElementById("targetFlow");
+  const TARGET_SCHEME = [
+    { title: "Подготовительный", time: "0,5 р/д", sub: [ { name: "Проработать оценку и выделение ресурсов", time: "0,5 р/д" }, { name: "Заключить договор", time: "0 р/д" } ] },
+    { title: "Проработка", time: "4 р/д", sub: [ { name: "Сформировать и согласовать бизнес требования", time: "3 р/д" }, { name: "Разработать макеты (UI/UX)", time: "1 р/д" }, { name: "Согласовать Лист ИКИА, получить требования ИБ", time: "1 р/д" }, { name: "Согласовать инициативу с архитектурой", time: "1 р/д" }, { name: "Заполнить и согласовать карточку прототипа", time: "1 р/д" }, { name: "Проработать инфраструктуры", time: "? р/д", dashed: true } ] },
+    { title: "Реализация", time: "10 р/д", sub: [ { name: "Разработка", time: "10 р/д" }, { name: "Тестирование", time: "10 р/д" } ] },
+    { title: "Подготовка артефактов", time: "15 р/д", isAccent: true, sub: [ { name: "Разработка и согласование ПР по ИБ", time: "15 р/д" }, { name: "Разработка и согласование ПР по интеграции", time: "15 р/д" }, { name: "Разработка/обновление экспл. документации", time: "1 р/д" } ] },
+    { title: "Завершение", time: "1 р/д", sub: [ { name: "ПСИ", time: "1 р/д" }, { name: "Оценка результатов прототипирования", time: "—" } ] }
+  ];
 
-  const totalTarget = targetRows.reduce((a, r) => a + r.durBase, 0);
-  let cumulative = 0;
-  targetRows.forEach(r => {
-    r.leftPct = (cumulative / totalTarget) * 100;
-    r.widthPct = (r.durBase / totalTarget) * 100;
-    cumulative += r.durBase;
-  });
-
-  const ticks = Array.from({ length: 11 }, (_, i) => (totalTarget / 10 * i).toFixed(1).replace(/\.0$/, ""));
-
-  document.getElementById("targetGanttChart").innerHTML = `
-    <div class="gantt-scale">
-      <div class="gantt-scale-label">Этап / р.д.</div>
-      <div class="gantt-scale-ticks">${ticks.map(t => `<span>${t}</span>`).join("")}</div>
-    </div>
-    ${targetRows.map(b => `
-      <div class="gantt-chart-row">
-        <div class="gantt-chart-row-label"><span>${b.name}</span><small>${fmt(b.durBase)} р.д.</small></div>
-        <div class="gantt-chart-row-track">
-          <div class="gantt-chart-bar effort" style="left:${b.leftPct}%; width:${Math.max(b.widthPct, 0.5)}%;">
-            ${b.widthPct > 6 ? `<span class="gantt-chart-bar-label">${fmt(b.durBase)}</span>` : ""}
-          </div>
-        </div>
-      </div>
-    `).join("")}
-    <div class="gantt-chart-total"><span>Итого по всем этапам</span><span class="gantt-chart-total-value">${fmt(totalTarget)} р.д.</span></div>
-  `;
-
-  const container = document.getElementById("targetFlow");
-  const scheme = TARGET_SCHEME["pbot"] || [];
-
-  const html = scheme.map((node, index) => {
-    const isLast = index === scheme.length - 1;
+  const html = TARGET_SCHEME.map((node, index) => {
+    const isLast = index === TARGET_SCHEME.length - 1;
     const subSteps = node.sub && node.sub.length ? `
       <div class="flow-sub-steps">
         ${node.sub.map(s => `
@@ -428,14 +421,58 @@ function renderTargetProcess() {
       ${!isLast ? '<div class="flow-arrow">→</div>' : ''}
     `;
   }).join('');
+  schemeContainer.innerHTML = `<div class="flow-container">${html}</div>`;
 
-  container.innerHTML = `
-    <div class="flow-container">${html}</div>
-    <div class="flow-caption">
-      <strong>Цель этапа:</strong> получение индикативной оценки, выделение ресурсов. <br>
-      <strong>Ускорение:</strong> за счёт библиотеки типовых кейсов, self-service калькулятора ресурсного плана, предзаполнения документов и ИИ-агентов для генерации кода и тестов.
+  // 2. Рендер улучшений
+  const impList = document.getElementById("improvementsList");
+  impList.innerHTML = TARGET_IMPROVEMENTS.map(imp => `
+    <li style="display: grid; grid-template-columns: 300px 1fr; gap: 24px; border-bottom: 1px solid var(--line); padding-bottom: 16px;">
+      <div style="font-weight: 700;">${imp.title}</div>
+      <div style="color: var(--gray); font-size: 0.95rem;">${imp.text}</div>
+    </li>
+  `).join('');
+
+  // 3. Рендер новой Ганты (как на скриншоте)
+  const ganttContainer = document.getElementById("targetGanttChart");
+  
+  // Находим максимальное значение для масштабирования
+  const maxVal = 15; 
+  const ticks = Array.from({ length: 16 }, (_, i) => i);
+
+  let ganttHTML = `
+    <div class="target-gantt-header">
+      <div class="target-gantt-title-col">Этап</div>
+      <div class="target-gantt-scale-col">
+        ${ticks.map(t => `<span>${t}</span>`).join("")}
+      </div>
     </div>
+    <div class="target-gantt-body">
+      <div class="target-gantt-lines">
+        ${ticks.map(() => `<div class="target-gantt-line"></div>`).join("")}
+      </div>
   `;
+
+  TARGET_GANTT_DATA.forEach(group => {
+    ganttHTML += `<div class="target-gantt-group">
+      <div class="target-gantt-group-title">${group.group}</div>`;
+      
+    group.items.forEach(item => {
+      const widthPct = (item.val / maxVal) * 100;
+      ganttHTML += `
+        <div class="target-gantt-row">
+          <div class="target-gantt-row-label">${item.name}</div>
+          <div class="target-gantt-row-track">
+            ${item.val > 0 ? `<div class="target-gantt-bar ${item.type}" style="width: ${widthPct}%;"></div>` : ''}
+            <div class="target-gantt-val" style="left: ${widthPct}%;">${item.val}</div>
+          </div>
+        </div>
+      `;
+    });
+    ganttHTML += `</div>`;
+  });
+
+  ganttHTML += `</div>`;
+  ganttContainer.innerHTML = ganttHTML;
 }
 
 // ============================================================
