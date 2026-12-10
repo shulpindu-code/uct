@@ -139,7 +139,6 @@ function renderMasthead() {
     const d = DIRECTIONS[key];
     const map = byUnifiedStage(d.steps);
     
-    // Считаем сумму так же, как она будет отображаться в карточке "Суммарная длительность" (Крит. путь)
     let totalBase = 0;
     let devBase = 0;
     for (const [, steps] of map) {
@@ -152,8 +151,9 @@ function renderMasthead() {
     }
   }
 
-  const minPercent = Math.floor(Math.min(...percentages));
-  const maxPercent = Math.ceil(Math.max(...percentages));
+  // Используем Math.round вместо Math.floor, чтобы не срезать точные значения
+  const minPercent = Math.round(Math.min(...percentages));
+  const maxPercent = Math.round(Math.max(...percentages));
 
   document.getElementById("mastheadSummary").innerHTML = `
     На разработку приходится в среднем <span>${minPercent}–${maxPercent}%</span> от срока реализации. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.
