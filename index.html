@@ -15,94 +15,74 @@
   <div class="topbar__inner">
     <div class="topbar__brand">
       <span class="topbar__mark">▮</span>
-      <span class="topbar__title">ДЛИТЕЛЬНОСТЬ ЭТАПОВ РАЗРАБОТКИ</span>
+      <span class="topbar__title">АНАЛИТИКА ЭТАПОВ РАЗРАБОТКИ</span>
     </div>
-    <div class="topbar__meta">3 НАПРАВЛЕНИЯ · 5 ЭТАПОВ · ЦЕЛЕВЫЕ ЗНАЧЕНИЯ</div>
+    <div class="topbar__meta">ТЕКУЩЕЕ СОСТОЯНИЕ · ЦЕЛЕВОЙ ПРОЦЕСС</div>
   </div>
 </header>
 
 <main class="container">
 
-  <!-- ПЕРЕКЛЮЧАТЕЛЬ НАПРАВЛЕНИЙ -->
-  <nav class="direction-switch" id="directionSwitch" aria-label="Направление"></nav>
-
-  <!-- ЗАГОЛОВОК НАПРАВЛЕНИЯ -->
-  <section class="hero">
-    <h1 class="hero__title" id="heroTitle">—</h1>
-    <p class="hero__source" id="heroSource">—</p>
-  </section>
-
-  <!-- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ -->
-  <div class="mode-tabs">
-    <button class="mode-tab active" data-mode="current">Текущая аналитика</button>
-    <button class="mode-tab" data-mode="target">Целевая схема</button>
+  <!-- ГЛОБАЛЬНЫЕ ТАБЫ -->
+  <div class="global-tabs">
+    <button class="global-tab active" data-view="current">1. Текущее состояние</button>
+    <button class="global-tab" data-view="target">2. Целевой процесс</button>
   </div>
 
-  <!-- БЛОК 1: ТЕКУЩАЯ АНАЛИТИКА -->
-  <div id="viewCurrent" class="view-block active">
+  <!-- РАЗДЕЛ 1: ТЕКУЩЕЕ СОСТОЯНИЕ -->
+  <div id="viewCurrent" class="view-section active">
+    <nav class="direction-switch" id="directionSwitch"></nav>
+    
+    <section class="hero">
+      <h1 class="hero__title" id="heroTitle">—</h1>
+      <p class="hero__source" id="heroSource">—</p>
+    </section>
+
     <section class="summary" id="summary"></section>
     
     <section class="gantt-chart-wrapper">
       <div class="gantt-chart-controls">
-        <button class="gantt-chart-nav" id="chartPrev" aria-label="Предыдущая диаграмма">←</button>
+        <button class="gantt-chart-nav" id="chartPrev">←</button>
         <div class="gantt-chart-dots" id="chartDots"></div>
-        <button class="gantt-chart-nav" id="chartNext" aria-label="Следующая диаграмма">→</button>
+        <button class="gantt-chart-nav" id="chartNext">→</button>
       </div>
       <div class="gantt-chart-slider" id="chartSlider">
         <div class="gantt-chart-slide">
-          <div class="gantt-chart-title">01 — Длительность по этапам (критический путь)</div>
+          <div class="gantt-chart-title">Длительность по этапам (критический путь)</div>
           <div class="gantt-chart-inner" id="ganttChartOverview"></div>
         </div>
         <div class="gantt-chart-slide">
-          <div class="gantt-chart-title">02 — Объём трудозатрат (сумма шагов)</div>
+          <div class="gantt-chart-title">Объём трудозатрат (сумма шагов)</div>
           <div class="gantt-chart-inner" id="ganttChartEffort"></div>
         </div>
       </div>
     </section>
 
-    <section class="filters">
-      <div class="filter-group">
-        <label><input type="checkbox" id="filterOptional" checked> Показывать опциональные шаги</label>
-      </div>
-      <div class="filter-group">
-        <label for="sortMode">Сортировка:</label>
-        <select id="sortMode">
-          <option value="stage">По порядку этапов</option>
-          <option value="duration">По длительности ↓</option>
-        </select>
-      </div>
+    <section class="gantt" id="ganttList"></section>
+  </div>
+
+  <!-- РАЗДЕЛ 2: ЦЕЛЕВОЙ ПРОЦЕСС -->
+  <div id="viewTarget" class="view-section">
+    <div class="target-header">
+      <h2>Целевой процесс</h2>
+      <p>Оптимизированные этапы и предложения по ускорению</p>
+    </div>
+
+    <!-- Ганта с целевыми значениями -->
+    <section class="gantt-chart-wrapper" style="margin-top: 32px;">
+      <div class="gantt-chart-title" style="padding: 16px 0 0 0;">Целевая диаграмма Ганта</div>
+      <div class="gantt-chart-inner" id="targetGanttChart" style="padding-bottom: 24px;"></div>
     </section>
 
-    <section class="gantt" id="gantt"></section>
-  </div>
-
-  <!-- БЛОК 2: ЦЕЛЕВАЯ СХЕМА -->
-  <div id="viewTarget" class="view-block">
+    <!-- Блок-схема -->
     <div class="target-flow-wrapper" id="targetFlow"></div>
   </div>
-
-  <!-- ЛЕГЕНДА -->
-  <section class="legend">
-    <h3>Обозначения</h3>
-    <div class="legend-items">
-      <span class="legend-item"><span class="swatch mandatory"></span>Обязательный шаг</span>
-      <span class="legend-item"><span class="swatch optional"></span>Опциональный шаг</span>
-      <span class="legend-item"><span class="swatch parallel"></span>Можно параллелить</span>
-      <span class="legend-item"><span class="swatch target"></span>Целевая длительность</span>
-    </div>
-    <p class="note">
-      Этапы унифицированы по вкладке «Ганта» (Ускорение разработки).
-      Текущая аналитика отображает фактические данные из исходных файлов.
-      Целевая схема демонстрирует оптимизированный процесс с учетом предложений по ускорению.
-    </p>
-  </section>
 
 </main>
 
 <footer class="footer">
   <div class="footer__inner">
-    <span>Источники: «Ускорение разработки (ЗНИ ПБиОТ)», «ЗНИ Склемин», «hr-analitika-slide»</span>
-    <span>Унификация этапов — лист «Ганта»</span>
+    <span>Источники: «Ускорение разработки», «ЗНИ Склемин», «hr-analitika-slide»</span>
   </div>
 </footer>
 
