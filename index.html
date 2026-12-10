@@ -8,6 +8,28 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  /* Дополнительные стили для новой сетки Ганта */
+  .target-gantt-container { position: relative; overflow-x: auto; padding-bottom: 24px; }
+  .target-gantt-grid { position: relative; min-width: 800px; }
+  .target-gantt-header { display: flex; border-bottom: 1px solid var(--black); margin-bottom: 16px; padding-bottom: 8px; }
+  .target-gantt-title-col { width: 280px; flex-shrink: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--gray); }
+  .target-gantt-scale-col { flex: 1; display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--gray); }
+  .target-gantt-body { position: relative; }
+  .target-gantt-lines { position: absolute; top: 0; bottom: 0; left: 280px; right: 0; display: flex; justify-content: space-between; pointer-events: none; z-index: 0; }
+  .target-gantt-line { width: 1px; background: var(--line); height: 100%; }
+  .target-gantt-group { margin-bottom: 24px; position: relative; z-index: 1; }
+  .target-gantt-group-title { font-weight: 900; font-size: 0.9rem; margin-bottom: 12px; border-bottom: 1px solid var(--black); padding-bottom: 4px; }
+  .target-gantt-row { display: flex; align-items: center; height: 40px; position: relative; }
+  .target-gantt-row-label { width: 280px; flex-shrink: 0; font-size: 0.85rem; font-weight: 500; padding-right: 16px; }
+  .target-gantt-row-track { flex: 1; position: relative; height: 100%; display: flex; align-items: center; }
+  .target-gantt-bar { height: 16px; position: absolute; left: 0; }
+  .target-gantt-bar.dev { background: var(--accent); }
+  .target-gantt-bar.test { background: #999; }
+  .target-gantt-bar.doc { background: var(--black); }
+  .target-gantt-bar.setup { background: #999; }
+  .target-gantt-val { position: absolute; right: -30px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+</style>
 </head>
 <body>
 
@@ -21,18 +43,13 @@
 
   <!-- РАЗДЕЛ 1: ТЕКУЩЕЕ СОСТОЯНИЕ -->
   <div id="viewCurrent" class="view-section active">
-    
-    <!-- МАСТХЕД (ГЛАВНЫЙ ВЫВОД) -->
     <section class="masthead">
       <h1 class="masthead__title">Разработка не определяет<br>сроки реализации</h1>
       <div class="masthead__bottom">
-        <div class="masthead__summary" id="mastheadSummary">
-          <!-- Текст будет подставлен через JS -->
-        </div>
+        <div class="masthead__summary" id="mastheadSummary"></div>
       </div>
     </section>
 
-    <!-- ВЫБОР НАПРАВЛЕНИЯ -->
     <nav class="direction-switch" id="directionSwitch"></nav>
     
     <section class="hero">
@@ -67,15 +84,24 @@
   <div id="viewTarget" class="view-section">
     <div class="target-header">
       <h2>Целевой процесс</h2>
-      <p>Оптимизированные этапы и предложения по ускорению</p>
+      <p>Схема, предложения по улучшению и целевая диаграмма</p>
     </div>
 
-    <section class="gantt-chart-wrapper" style="margin-top: 32px;">
-      <div class="gantt-chart-title" style="padding: 16px 0 0 0;">Целевая диаграмма Ганта</div>
-      <div class="gantt-chart-inner" id="targetGanttChart" style="padding-bottom: 24px;"></div>
-    </section>
+    <!-- 1. Схема процесса (Наверх) -->
+    <div class="target-flow-wrapper" id="targetFlow" style="margin-top: 32px; border: none; padding: 0;"></div>
 
-    <div class="target-flow-wrapper" id="targetFlow"></div>
+    <!-- 2. Предложения по улучшению -->
+    <div class="improvements-block" style="margin: 48px 0; border-top: 2px solid var(--black); border-bottom: 2px solid var(--black); padding: 24px 0;">
+      <h3 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 16px;">Как достигаем ускорения</h3>
+      <ul style="list-style: none; padding: 0; display: grid; gap: 16px;" id="improvementsList">
+        <!-- Рендерится через JS -->
+      </ul>
+    </div>
+
+    <!-- 3. Целевая диаграмма Ганта (Вниз) в новом формате -->
+    <div class="target-gantt-container">
+      <div class="target-gantt-grid" id="targetGanttChart"></div>
+    </div>
   </div>
 
 </main>
