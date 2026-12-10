@@ -27,7 +27,6 @@ const DIRECTIONS = {
       { name: "Получить требования со стороны ИБ", stage: "research", duration: 2.0, importance: "Обязательный", parallel: true, speedup: "Типовой опросный лист ИКИА." },
       { name: "Проработка выделения инфраструктуры", stage: "research", duration: 12.0, importance: "Опциональный", parallel: false, speedup: "Подготовка дев-среды и автоматизация пайплайнов." },
       
-      // Разработка (isDev: true)
       { name: "Создать ЗНИ на команду СЛ исполнителя", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Стандартизировать список артефактов и формат ЗНИ." },
       { name: "Разработка макетов, UI/UX тестирование", stage: "build", duration: 2.5, importance: "Опциональный", parallel: false, isDev: true, speedup: "Автоматически формировать дизайн и прототип от БТ." },
       { name: "Разработка/настройка функционала", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, isDev: true, speedup: "Генерировать фронт и бэк на основании макетов и БТ." },
@@ -61,7 +60,6 @@ const DIRECTIONS = {
       { name: "Уточнение бэклога, критерии приёмки", stage: "research", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Шаблон критериев приёмки." },
       { name: "Подписание Заказа на разработку", stage: "research", duration: 1.0, importance: "Обязательный", parallel: false, speedup: "Шаблонизировать договор." },
       
-      // Разработка (isDev: true)
       { name: "Kick-off проектной команды", stage: "build", duration: 0.5, importance: "Обязательный", parallel: false, speedup: "Шаблон Kick-off." },
       { name: "Декомпозиция бэклога на таски", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизировать декомпозицию." },
       { name: "Итерационное создание продукта", stage: "build", duration: 8.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерировать фронт и бэк; автоматизация пайплайнов." },
@@ -82,7 +80,6 @@ const DIRECTIONS = {
     steps: [
       { name: "Старт и аналитика: макеты, КСИП", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Готовые прототипы + шаблон БТ." },
       { name: "Роли и учётные записи: ЗИ, УЗ, репликация", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация ЗИ на роли." },
-      // Разработка (isDev: true) — 8 дней из слайда (3 отрезка по 4, 2 и 2 дня)
       { name: "Разработка (смартапп, доработка, финал)", stage: "docs", duration: 8, importance: "Обязательный", parallel: true, isDev: true, speedup: "Ускорение кодирования на 34%." },
       { name: "Разработка ПРИ и загрузка в SM1", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Скилл для ПРИ, транскрибация встреч." },
       { name: "ИБ: ПР по ИБ, согласование ПРИ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека согласованных компонентов." },
@@ -131,7 +128,53 @@ function stageDurationEffort(steps) {
 }
 
 // ============================================================
-// РЕНДЕР: ТЕКУЩЕЕ СОСТОЯНИЕ
+// РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
+// ============================================================
+function renderMasthead() {
+  // Считаем общий процент разработки по всем направлениям (в среднем)
+  let totalPercentSum = 0;
+  let directionsCount = 0;
+
+  for (const key in DIRECTIONS) {
+    const d = DIRECTIONS[key];
+    const map = byUnifiedStage(d.steps);
+    
+    let totalBase = 0;
+    let devBase = 0;
+    for (const [, steps] of map) {
+      totalBase += stageDuration(steps);
+      devBase += stageDuration(steps.filter(s => s.isDev));
+    }
+    
+    if (totalBase > 0) {
+      totalPercentSum += (devBase / totalBase) * 100;
+      directionsCount++;
+    }
+  }
+
+  const avgPercent = Math.round(totalPercentSum / directionsCount);
+  
+  // Формируем динамический текст
+  const textEl = document.getElementById("mastheadSummary");
+  if (state.currentDirection) {
+    // Если выбрана конкретная вкладка, показываем её цифры
+    const d = DIRECTIONS[state.currentDirection];
+    const map = byUnifiedStage(d.steps);
+    let totalBase = 0;
+    let devBase = 0;
+    for (const [, steps] of map) {
+      totalBase += stageDuration(steps);
+      devBase += stageDuration(steps.filter(s => s.isDev));
+    }
+    const p = totalBase > 0 ? Math.round((devBase / totalBase) * 100) : 0;
+    textEl.innerHTML = `
+      В направлении <strong>${d.title}</strong> на собственно разработку приходится всего <span>${p}%</span> срока реализации. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.
+    `;
+  }
+}
+
+// ============================================================
+// ОСТАЛЬНОЙ РЕНДЕР
 // ============================================================
 function renderDirectionSwitch() {
   const el = document.getElementById("directionSwitch");
@@ -161,11 +204,8 @@ function renderSummary() {
     totalOverview += stageDuration(steps);
     totalEffort += stageDurationEffort(steps);
 
-    // Считаем долю разработки
     const devSteps = steps.filter(s => s.isDev && isMandatory(s));
-    // Для обзора (критический путь)
     devOverview += stageDuration(devSteps);
-    // Для объема (сумма)
     devEffort += stageDurationEffort(devSteps);
   }
 
@@ -184,10 +224,6 @@ function renderSummary() {
     <div class="summary-card">
       <div class="label">Доля разработки (Объем)</div>
       <div class="value">${devPercentEffort.toFixed(0)}% <small>(${fmt(devEffort)} ${d.unit})</small></div>
-    </div>
-    <div class="summary-card is-accent">
-      <div class="label">Главный вывод</div>
-      <div class="value" style="font-size: 1rem; line-height: 1.4;">Разработка больше не определяет срок. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.</div>
     </div>
   `;
 }
@@ -343,9 +379,6 @@ function initCarousel() {
   setTimeout(updateNav, 100);
 }
 
-// ============================================================
-// РЕНДЕР: ЦЕЛЕВОЙ ПРОЦЕСС
-// ============================================================
 function renderTargetProcess() {
   const targetRows = UNIFIED_STAGES.map(stage => ({
     name: stage.name,
@@ -481,6 +514,7 @@ window.addEventListener("resize", hideTooltip);
 // ИНИЦИАЛИЗАЦИЯ
 // ============================================================
 function renderAll() {
+  renderMasthead();
   renderDirectionSwitch();
   renderHero();
   renderSummary();
@@ -508,6 +542,7 @@ function init() {
     if (btn) {
       state.currentDirection = btn.dataset.dir;
       state.collapsed.clear();
+      renderMasthead(); // Обновляем текст главного вывода
       renderDirectionSwitch();
       renderHero();
       renderSummary();
