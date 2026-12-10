@@ -6,7 +6,7 @@ const UNIFIED_STAGES = [
   { id: "prep",     name: "Подготовительный",      targetDays: 0.5 },
   { id: "research", name: "Проработка",            targetDays: 4   },
   { id: "build",    name: "Реализация",            targetDays: 10  },
-  { id: "docs",     name: "Подготовка артефактов", targetDays: 15  },
+  { id: "docs",     name: "Подготовка и согласование артефактов", targetDays: 15  },
   { id: "finish",   name: "Завершение",            targetDays: 1   },
 ];
 
@@ -89,7 +89,6 @@ const DIRECTIONS = {
   },
 };
 
-// Схема с добавленными описаниями целей и ускорения
 const TARGET_SCHEME = {
   pbot: [
     { 
@@ -111,7 +110,7 @@ const TARGET_SCHEME = {
       speedup: "Все шаги разработки (формирование макетов, разработка фронта и бэка, а также тестирование) делаем с помощью заранее настроенных агентов, специалисты выступают в роли контролирующих/связующих звеньев."
     },
     { 
-      title: "Подготовка артефактов", time: "15 р/д", isAccent: true, 
+      title: "Подготовка и согласование артефактов", time: "15 р/д", isAccent: true, 
       sub: [ { name: "Разработка и согласование ПР по ИБ", time: "15 р/д" }, { name: "Разработка и согласование ПР по интеграции", time: "15 р/д" }, { name: "Разработка/обновление экспл. документации", time: "1 р/д" } ],
       goal: "подготовить и согласовать ПР по ИБ, ПР по интеграции, заявки на инфраструктуру и т.д. Провести ПСИ со всеми заинтересованными лицами.",
       speedup: "За счёт чего ускоряем: заранее готовым и согласованным со смежниками шаблоны типовых решений, предзаполняем их автоматически с помощью генератора документов, уменьшаем количество итераций согласования."
@@ -129,7 +128,7 @@ const TARGET_IMPROVEMENTS = [
   { title: "Подготовительный этап", text: "Собираем библиотеку типовых кейсов, оценкой трудозатрат. Выделением в разрезе компетенций и возможными отклонениями. Разрабатываем агента для проработки уникальных случаев. Собираем всё в self-service калькулятор, учитывающий ресурсный план." },
   { title: "Проработка (БТ, Макеты, ИБ, Архитектура)", text: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Согласованный ИКИА предзаполняется автоматически." },
   { title: "Реализация (Разработка и Тестирование)", text: "Генерируем фронт и бэк на основании макетов и БТ. Пишем спеки и правила для кодогенерации. Используем единый комплект AI QA Tower: AI-агентов и готовые инструкции по запуску QA-пайплайнов." },
-  { title: "Подготовка артефактов (ПР по ИБ, Интеграции, Документация)", text: "Дополняем генератор документов библиотекой заранее согласованных типовых компонентов ИБ. Скилл для подготовки ПРИ (транскрибация встреч). Генерируем документацию на основании проекта." },
+  { title: "Подготовка и согласование артефактов (ПР по ИБ, Интеграции, Документация)", text: "Дополняем генератор документов библиотекой заранее согласованных типовых компонентов ИБ. Скилл для подготовки ПРИ (транскрибация встреч). Генерируем документацию на основании проекта." },
   { title: "Завершение (ПСИ)", text: "Переиспользуем компоненты с согласованными настройками ИБ. Доказательства выполнения требований (протоколы, выгрузки) заранее формируем на стенде и направляем в ИБ. Готовим черновик программы ПСИ параллельно с разработкой." }
 ];
 
@@ -137,6 +136,7 @@ const state = {
   currentDirection: "pbot",
   currentChartSlide: 0,
   collapsed: new Set(),
+  expandedScheme: new Set(), // Для хранения раскрытых этапов схемы
 };
 
 const fmt = (n) => (n == null ? "—" : Number(n).toFixed(1).replace(/\.0$/, ""));
@@ -393,44 +393,60 @@ function initCarousel() {
 }
 
 // ============================================================
-// РЕНДЕР: ЦЕЛЕВОЙ ПРОЦЕСС (Верхнеуровневый)
+// РЕНДЕР: ЦЕЛЕВОЙ ПРОЦЕСС
 // ============================================================
 function renderTargetProcess() {
-  // 1. Схема процесса
+  // 1. Схема процесса (с аккордеоном)
   const schemeContainer = document.getElementById("targetFlow");
+  
   const html = TARGET_SCHEME["pbot"].map((node, index) => {
     const isLast = index === TARGET_SCHEME["pbot"].length - 1;
-    const subSteps = node.sub && node.sub.length ? `
-      <div class="flow-sub-steps">
-        ${node.sub.map(s => `
-          <div class="flow-sub-step">
-            <div class="flow-sub-step-box" style="${s.dashed ? 'border-style: dashed; color: var(--gray);' : ''}">${s.name}</div>
-            <span class="flow-sub-step-time">${s.time}</span>
-          </div>
-        `).join('')}
-      </div>
-    ` : '';
-
-    // Блок описания цели и ускорения внутри колонки этапа
-    const desc = `
-      <div class="flow-node-desc" style="margin-top: 16px; font-size: 0.75rem; color: var(--gray); line-height: 1.4; border-top: 1px dashed var(--line); padding-top: 12px;">
-        <p style="margin-bottom: 6px;"><strong>Цель:</strong> ${node.goal}</p>
-        <p><strong>Ускорение:</strong> ${node.speedup}</p>
+    const isExpanded = state.expandedScheme.has(index);
+    
+    // Контент, который скрыт, если этап не раскрыт
+    const hiddenContent = `
+      <div class="flow-node-content" style="display: ${isExpanded ? 'block' : 'none'};">
+        <div class="flow-sub-steps">
+          ${node.sub.map(s => `
+            <div class="flow-sub-step">
+              <div class="flow-sub-step-box" style="${s.dashed ? 'border-style: dashed; color: var(--gray);' : ''}">${s.name}</div>
+              <span class="flow-sub-step-time">${s.time}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="flow-node-desc" style="margin-top: 16px; font-size: 0.75rem; color: var(--gray); line-height: 1.4; border-top: 1px dashed var(--line); padding-top: 12px;">
+          <p style="margin-bottom: 6px;"><strong>Цель:</strong> ${node.goal}</p>
+          <p><strong>Ускорение:</strong> ${node.speedup}</p>
+        </div>
       </div>
     `;
 
     return `
       <div class="flow-node">
-        <div class="flow-node-header ${node.isAccent ? 'is-accent' : ''}">
-          <h4>${node.title}</h4><span>${node.time}</span>
+        <div class="flow-node-header ${node.isAccent ? 'is-accent' : ''}" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;" data-idx="${index}">
+          <div style="text-align: left;">
+            <h4>${node.title}</h4>
+            <span>${node.time}</span>
+          </div>
+          <div style="font-size: 1.2rem; font-weight: 900;">${isExpanded ? '−' : '+'}</div>
         </div>
-        ${subSteps}
-        ${desc}
+        ${hiddenContent}
       </div>
       ${!isLast ? '<div class="flow-arrow">→</div>' : ''}
     `;
   }).join('');
+  
   schemeContainer.innerHTML = `<div class="flow-container" style="align-items: stretch;">${html}</div>`;
+
+  // Добавляем обработчики кликов на заголовки этапов
+  schemeContainer.querySelectorAll('.flow-node-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const idx = parseInt(header.dataset.idx, 10);
+      if (state.expandedScheme.has(idx)) state.expandedScheme.delete(idx);
+      else state.expandedScheme.add(idx);
+      renderTargetProcess(); // Перерисовываем схему
+    });
+  });
 
   // 2. Блок "Как достигаем ускорения"
   const impList = document.getElementById("improvementsList");
@@ -450,8 +466,6 @@ function renderTargetProcess() {
   }));
   
   const totalTarget = rows.reduce((a, r) => a + r.dur, 0);
-  
-  // Шкала: делим общую сумму на 10 частей для меток сверху
   const ticks = Array.from({ length: 11 }, (_, i) => (totalTarget / 10 * i).toFixed(1).replace(/\.0$/, ""));
   
   let ganttHTML = `
