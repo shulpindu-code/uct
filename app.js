@@ -131,10 +131,9 @@ function stageDurationEffort(steps) {
 // РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
 // ============================================================
 function renderMasthead() {
-  // Считаем общий процент разработки по всем направлениям (в среднем)
-  let totalPercentSum = 0;
-  let directionsCount = 0;
-
+  // Считаем процент разработки по каждому направлению
+  const percentages = [];
+  
   for (const key in DIRECTIONS) {
     const d = DIRECTIONS[key];
     const map = byUnifiedStage(d.steps);
@@ -147,30 +146,16 @@ function renderMasthead() {
     }
     
     if (totalBase > 0) {
-      totalPercentSum += (devBase / totalBase) * 100;
-      directionsCount++;
+      percentages.push((devBase / totalBase) * 100);
     }
   }
 
-  const avgPercent = Math.round(totalPercentSum / directionsCount);
-  
-  // Формируем динамический текст
-  const textEl = document.getElementById("mastheadSummary");
-  if (state.currentDirection) {
-    // Если выбрана конкретная вкладка, показываем её цифры
-    const d = DIRECTIONS[state.currentDirection];
-    const map = byUnifiedStage(d.steps);
-    let totalBase = 0;
-    let devBase = 0;
-    for (const [, steps] of map) {
-      totalBase += stageDuration(steps);
-      devBase += stageDuration(steps.filter(s => s.isDev));
-    }
-    const p = totalBase > 0 ? Math.round((devBase / totalBase) * 100) : 0;
-    textEl.innerHTML = `
-      В направлении <strong>${d.title}</strong> на собственно разработку приходится всего <span>${p}%</span> срока реализации. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.
-    `;
-  }
+  const minPercent = Math.floor(Math.min(...percentages));
+  const maxPercent = Math.ceil(Math.max(...percentages));
+
+  document.getElementById("mastheadSummary").innerHTML = `
+    На разработку приходится в среднем <span>${minPercent}–${maxPercent}%</span> от срока реализации. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.
+  `;
 }
 
 // ============================================================
@@ -542,7 +527,6 @@ function init() {
     if (btn) {
       state.currentDirection = btn.dataset.dir;
       state.collapsed.clear();
-      renderMasthead(); // Обновляем текст главного вывода
       renderDirectionSwitch();
       renderHero();
       renderSummary();
