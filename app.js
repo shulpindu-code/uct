@@ -62,7 +62,7 @@ const DIRECTIONS = {
       
       { name: "Kick-off проектной команды", stage: "build", duration: 0.5, importance: "Обязательный", parallel: false, speedup: "Шаблон Kick-off." },
       { name: "Декомпозиция бэклога на таски", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизировать декомпозицию." },
-      { name: "Итерационное создание продукта", stage: "build", duration: 8.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерировать фронт и бэк; автоматизация пайплайнов." },
+      { name: "Итерационное создание продукта", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, isDev: true, speedup: "Генерировать фронт и бэк; автоматизация пайплайнов." },
       { name: "Формирование тех. документации (ТЗ-ФТТ)", stage: "build", duration: 6.0, importance: "Обязательный", parallel: true, speedup: "Предзаполнять ПР по ИБ автоматически." },
       { name: "Тестирование продукта", stage: "build", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация тестирования." },
       
@@ -80,7 +80,7 @@ const DIRECTIONS = {
     steps: [
       { name: "Старт и аналитика: макеты, КСИП", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Готовые прототипы + шаблон БТ." },
       { name: "Роли и учётные записи: ЗИ, УЗ, репликация", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация ЗИ на роли." },
-      { name: "Разработка (смартапп, доработка, финал)", stage: "docs", duration: 8, importance: "Обязательный", parallel: true, isDev: true, speedup: "Ускорение кодирования на 34%." },
+      { name: "Разработка (смартапп, доработка, финал)", stage: "docs", duration: 8, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение кодирования на 34%." },
       { name: "Разработка ПРИ и загрузка в SM1", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Скилл для ПРИ, транскрибация встреч." },
       { name: "ИБ: ПР по ИБ, согласование ПРИ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека согласованных компонентов." },
       { name: "Тестирование фокус-группой", stage: "finish", duration: 9, importance: "Обязательный", parallel: false, speedup: "AI QA Tower, чек-листы." },
@@ -114,6 +114,12 @@ function byUnifiedStage(steps) {
   return map;
 }
 
+// Суммарный объем (простая сумма всех обязательных)
+function stageDurationEffort(steps) {
+  return steps.filter(isMandatory).filter(s => s.duration != null).reduce((a, s) => a + s.duration, 0);
+}
+
+// Критический путь (с учетом параллельности)
 function stageDuration(steps) {
   const valid = steps.filter(isMandatory).filter(s => s.duration != null);
   if (!valid.length) return 0;
@@ -123,21 +129,17 @@ function stageDuration(steps) {
   return sequential.reduce((a, s) => a + s.duration, 0);
 }
 
-function stageDurationEffort(steps) {
-  return steps.filter(isMandatory).filter(s => s.duration != null).reduce((a, s) => a + s.duration, 0);
-}
-
 // ============================================================
 // РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
 // ============================================================
 function renderMasthead() {
-  // Считаем процент разработки по каждому направлению
   const percentages = [];
   
   for (const key in DIRECTIONS) {
     const d = DIRECTIONS[key];
     const map = byUnifiedStage(d.steps);
     
+    // Считаем сумму так же, как она будет отображаться в карточке "Суммарная длительность" (Крит. путь)
     let totalBase = 0;
     let devBase = 0;
     for (const [, steps] of map) {
