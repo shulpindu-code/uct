@@ -172,20 +172,25 @@ function stageDuration(steps) {
 // ============================================================
 // РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
 // ============================================================
+// ============================================================
+// РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
+// ============================================================
 function renderMasthead() {
   const percentages = [];
   
   for (const key in DIRECTIONS) {
     const d = DIRECTIONS[key];
     const map = byUnifiedStage(d.steps);
-    let totalBase = 0;
-    let devBase = 0;
+    let totalEffort = 0;
+    let devEffort = 0;
+    
     for (const [, steps] of map) {
-      totalBase += stageDuration(steps);
-      devBase += stageDuration(steps.filter(s => s.isDev));
+      totalEffort += stageDurationEffort(steps);
+      devEffort += stageDurationEffort(steps.filter(s => s.isDev));
     }
-    if (totalBase > 0) {
-      percentages.push((devBase / totalBase) * 100);
+    
+    if (totalEffort > 0) {
+      percentages.push((devEffort / totalEffort) * 100);
     }
   }
 
@@ -193,7 +198,7 @@ function renderMasthead() {
   const maxPercent = Math.round(Math.max(...percentages));
 
   document.getElementById("mastheadSummary").innerHTML = `
-    На разработку приходится в среднем <span>${minPercent}–${maxPercent}%</span> от срока реализации. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.
+    На разработку приходится в среднем <span>${minPercent}–${maxPercent}%</span> от объёма трудозатрат. Остальное — согласования, закупки, документы, тестирование и ожидание смежных команд.
   `;
 }
 
