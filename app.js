@@ -18,29 +18,29 @@ const DIRECTIONS = {
     unit: "нед.",
     steps: [
       { name: "Построить/Скорректировать Vision продукта", stage: "prep", duration: 3.0, importance: "Опциональный", parallel: true, speedup: "Можно не делать в случае маленьких/понятных разработок." },
-      { name: "Сформировать драфт бэклога и дорожной карты. Оценка", stage: "prep", duration: 1.0, importance: "Опциональный", parallel: false, speedup: "Автоматизировать построение дорожной карты. Шаблон с типовыми шагами." },
+      { name: "Сформировать драфт бэклога и дорожной карты. Оценка", stage: "prep", duration: 1.0, importance: "Опциональный", parallel: false, speedup: "Автоматизировать построение дорожной карты." },
       { name: "Выделение ресурсов", stage: "prep", duration: 4.0, importance: "Обязательный", parallel: false, speedup: "Шаблон дорожной карты с типовыми шагами." },
       
-      { name: "Сформировать бизнес требования", stage: "research", duration: 3.0, importance: "Обязательный", parallel: false, speedup: "Внутренний шаблон БТ. Проработка по ПБиОТ — 2 встречи." },
-      { name: "Согласовать инициативу с архитектурой", stage: "research", duration: 5.0, importance: "Обязательный", parallel: true, speedup: "Деревья принятия решений по типовым запросам." },
-      { name: "Определить критичность данных. Согласовать лист ИКИА", stage: "research", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Деревья принятия решений совместно с ИБ." },
-      { name: "Получить требования со стороны ИБ", stage: "research", duration: 2.0, importance: "Обязательный", parallel: true, speedup: "Типовой опросный лист ИКИА." },
-      { name: "Проработка выделения инфраструктуры", stage: "research", duration: 12.0, importance: "Опциональный", parallel: false, speedup: "Подготовка дев-среды и автоматизация пайплайнов." },
+      { name: "Сформировать бизнес требования", stage: "research", duration: 3.0, importance: "Обязательный", parallel: false, speedup: "Внутренний шаблон БТ." },
+      { name: "Согласовать инициативу с архитектурой", stage: "research", duration: 5.0, importance: "Обязательный", parallel: true, speedup: "Деревья принятия решений." },
+      { name: "Определить критичность данных. Согласовать лист ИКИА", stage: "research", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Деревья принятия решений." },
+      { name: "Получить требования со стороны ИБ", stage: "research", duration: 2.0, importance: "Обязательный", parallel: true, speedup: "Типовой опросный лист." },
+      { name: "Проработка выделения инфраструктуры", stage: "research", duration: 12.0, importance: "Опциональный", parallel: false, speedup: "Подготовка дев-среды." },
       
-      { name: "Создать ЗНИ на команду СЛ исполнителя", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Стандартизировать список артефактов и формат ЗНИ." },
-      { name: "Разработка макетов, UI/UX тестирование", stage: "build", duration: 2.5, importance: "Опциональный", parallel: false, isDev: true, speedup: "Автоматически формировать дизайн и прототип от БТ." },
-      { name: "Разработка/настройка функционала", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, isDev: true, speedup: "Генерировать фронт и бэк на основании макетов и БТ." },
-      { name: "Внутреннее тестирование", stage: "build", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "AI QA Tower: агенты и инструкции." },
+      { name: "Создать ЗНИ на команду СЛ исполнителя", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Стандартизировать формат ЗНИ." },
+      { name: "Разработка макетов, UI/UX тестирование", stage: "build", duration: 2.5, importance: "Опциональный", parallel: false, isDev: true, speedup: "Автоматически формировать дизайн." },
+      { name: "Разработка/настройка функционала", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, isDev: true, speedup: "Генерировать фронт и бэк." },
+      { name: "Внутреннее тестирование", stage: "build", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "AI QA Tower." },
       
-      { name: "Разработка ПР по ИБ", stage: "docs", duration: 6.0, importance: "Обязательный", parallel: true, speedup: "Библиотека согласованных компонентов ИБ." },
-      { name: "Разработка ПР по интеграции", stage: "docs", duration: 6.0, importance: "Опциональный", parallel: true, speedup: "Скилл для подготовки ПРИ." },
+      { name: "Разработка ПР по ИБ", stage: "docs", duration: 6.0, importance: "Обязательный", parallel: true, speedup: "Библиотека компонентов." },
+      { name: "Разработка ПР по интеграции", stage: "docs", duration: 6.0, importance: "Опциональный", parallel: true, speedup: "Скилл для ПРИ." },
       { name: "Спецификация на разработку", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Генерировать на основании проекта." },
       { name: "Разработка/обновление экспл. документации", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Типовой документ." },
       
-      { name: "Внутреннее тестирование (финальное)", stage: "finish", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "Единый шаблон паспорта проекта." },
-      { name: "ПСИ ИБ (подготовка)", stage: "finish", duration: 3.0, importance: "Обязательный", parallel: false, speedup: "Переиспользование компонентов ИБ." },
-      { name: "ПСИ ИБ (проведение)", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Заранее согласовывать подтверждения." },
-      { name: "ПСИ с бизнесом", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "AI-пайплайн для бизнес-сценариев." },
+      { name: "Внутреннее тестирование (финальное)", stage: "finish", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "Единый шаблон паспорта." },
+      { name: "ПСИ ИБ (подготовка)", stage: "finish", duration: 3.0, importance: "Обязательный", parallel: false, speedup: "Переиспользование компонентов." },
+      { name: "ПСИ ИБ (проведение)", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Согласовывать подтверждения." },
+      { name: "ПСИ с бизнесом", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "AI-пайплайн." },
       { name: "Перенос в продуктив", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "—" },
       { name: "Закрытие", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "—" },
     ],
@@ -52,31 +52,26 @@ const DIRECTIONS = {
     source: "Ускорение разработки → ЗНИ Склемин",
     unit: "нед.",
     steps: [
-      // ЭТАП: ПРОРАБОТКА
-      { name: "Проработка с вендором (Концепт, Документация)", stage: "research", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "Использование готовых шаблонов ТЗ и ФТТ от вендора." },
-      { name: "Бюджетирование, закупки (Лицензии, мощности)", stage: "research", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация процесса закупок и планирования мощностей." },
-
-      // ЭТАП: РЕАЛИЗАЦИЯ (Разработка)
-      { name: "Проработка на дев стенде (Настройка СУБД, подготовка алгоритма)", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация развертывания СУБД и настройки среды." },
-      { name: "Переработка аутентификации", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Использование готовых модулей аутентификации." },
-      { name: "Перевод решения на MSA (dev)", stage: "build", duration: 5.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерация микросервисной архитектуры с помощью ИИ." },
-      { name: "Тестирование на Dev стенде", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "AI QA Tower: автоматизированные проверки." },
-      { name: "Перевод на тест/препрод", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация CI/CD пайплайнов." },
-
-      // ЭТАП: ПОДГОТОВКА И СОГЛАСОВАНИЕ АРТЕФАКТОВ (Документы и тесты)
-      { name: "Согласование заполненного опросника вендором по требованиям ИБ", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Предзаполнение ответов на типовые вопросы ИБ." },
-      { name: "Разработка тестовых сценариев", stage: "docs", duration: 7.1, importance: "Обязательный", parallel: true, speedup: "Генерация тест-кейсов на основе ТЗ." },
-      { name: "Написание документации (ПР по ИБ)", stage: "docs", duration: 5.9, importance: "Обязательный", parallel: true, speedup: "Использование библиотеки согласованных компонентов ИБ." },
-      { name: "Получение закупленных лицензий", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Ускорение процесса закупки и логистики." },
+      { name: "Проработка с вендором", stage: "research", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "Шаблоны ТЗ." },
+      { name: "Бюджетирование, закупки", stage: "research", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация." },
+      { name: "Проработка на дев стенде", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация СУБД." },
+      { name: "Переработка аутентификации", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Готовые модули." },
+      { name: "Перевод решения на MSA (dev)", stage: "build", duration: 5.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерация архитектуры." },
+      { name: "Тестирование на Dev стенде", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "AI QA Tower." },
+      { name: "Перевод на тест/препрод", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "CI/CD." },
       
-      { name: "Обновление пакета эксплуатационной документации", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Генерация документации на основе кода." },
-      { name: "Прохождение ПМИ, доработка системы по замечаниям", stage: "docs", duration: 8.6, importance: "Обязательный", parallel: true, speedup: "Использование ИИ для анализа логов и автоисправлений." },
-      { name: "Подготовительные настройки по миграции ОС", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Типовые скрипты миграции." },
-      { name: "Выполнение настроек ОС", stage: "docs", duration: 3.3, importance: "Обязательный", parallel: true, speedup: "Ansible-плейбуки для настройки ОС." },
-      { name: "Выполнение бекапов ОС", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автоматическое резервное копирование." },
-      { name: "Перенос на прод, исправление замечаний", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация деплоя." },
-      { name: "Проведение регрессионного тестирования", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автоматизированные регрессионные тесты." },
-      { name: "Исправление замечаний", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Быстрый цикл фиксов." },
+      { name: "Согласование заполненного опросника вендором по требованиям ИБ", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Предзаполнение." },
+      { name: "Разработка тестовых сценариев", stage: "docs", duration: 7.1, importance: "Обязательный", parallel: true, speedup: "Генерация тест-кейсов." },
+      { name: "Написание документации (ПР по ИБ)", stage: "docs", duration: 5.9, importance: "Обязательный", parallel: true, speedup: "Библиотека." },
+      { name: "Получение закупленных лицензий", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автоматизация." },
+      { name: "Обновление пакета экспл. документации", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Генерация." },
+      { name: "Прохождение ПМИ", stage: "docs", duration: 8.6, importance: "Обязательный", parallel: true, speedup: "ИИ." },
+      { name: "Настройки по миграции ОС", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Скрипты." },
+      { name: "Выполнение настроек ОС", stage: "docs", duration: 3.3, importance: "Обязательный", parallel: true, speedup: "Ansible." },
+      { name: "Выполнение бекапов ОС", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автоматизация." },
+      { name: "Перенос на прод", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Деплой." },
+      { name: "Регрессионное тестирование", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автотесты." },
+      { name: "Исправление замечаний", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Фиксы." },
     ],
   },
 
@@ -86,13 +81,13 @@ const DIRECTIONS = {
     source: "hr-analitika-slide.html",
     unit: "дн.",
     steps: [
-      { name: "Старт и аналитика: макеты, КСИП", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Готовые прототипы + шаблон БТ." },
-      { name: "Роли и учётные записи: ЗИ, УЗ, репликация", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация ЗИ на роли." },
-      { name: "Разработка (смартапп, доработка, финал)", stage: "docs", duration: 8, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение кодирования на 34%." },
-      { name: "Разработка ПРИ и загрузка в SM1", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Скилл для ПРИ, транскрибация встреч." },
-      { name: "ИБ: ПР по ИБ, согласование ПРИ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека согласованных компонентов." },
-      { name: "Тестирование фокус-группой", stage: "finish", duration: 9, importance: "Обязательный", parallel: false, speedup: "AI QA Tower, чек-листы." },
-      { name: "Пауза: задач в плане нет", stage: "finish", duration: 17, importance: "Опциональный", parallel: false, speedup: "Убрать паузу за счёт параллелизации." },
+      { name: "Старт и аналитика", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Прототипы." },
+      { name: "Роли и учётные записи", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация." },
+      { name: "Разработка (смартапп)", stage: "docs", duration: 8, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение." },
+      { name: "Разработка ПРИ", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Транскрибация." },
+      { name: "ИБ: ПР по ИБ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека." },
+      { name: "Тестирование", stage: "finish", duration: 9, importance: "Обязательный", parallel: false, speedup: "QA Tower." },
+      { name: "Пауза", stage: "finish", duration: 17, importance: "Опциональный", parallel: false, speedup: "Убрать паузу." },
     ],
   },
 };
@@ -156,22 +151,25 @@ function byUnifiedStage(steps) {
   return map;
 }
 
+// УНИВЕРСАЛЬНАЯ ЛОГИКА ОБЪЕМА (Сумма всех обязательных)
 function stageDurationEffort(steps) {
   return steps.filter(isMandatory).filter(s => s.duration != null).reduce((a, s) => a + s.duration, 0);
 }
 
+// УНИВЕРСАЛЬНАЯ ЛОГИКА КРИТИЧЕСКОГО ПУТИ (Последовательные + Максимум из параллельных)
 function stageDuration(steps) {
   const valid = steps.filter(isMandatory).filter(s => s.duration != null);
   if (!valid.length) return 0;
+  
   const parallel = valid.filter(s => s.parallel);
   const sequential = valid.filter(s => !s.parallel);
-  if (parallel.length && !sequential.length) return Math.max(...parallel.map(s => s.duration));
-  return sequential.reduce((a, s) => a + s.duration, 0);
+  
+  const seqSum = sequential.reduce((a, s) => a + s.duration, 0);
+  const parMax = parallel.length ? Math.max(...parallel.map(s => s.duration)) : 0;
+  
+  return seqSum + parMax;
 }
 
-// ============================================================
-// РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
-// ============================================================
 // ============================================================
 // РЕНДЕР: ГЛАВНЫЙ ВЫВОД (Masthead)
 // ============================================================
