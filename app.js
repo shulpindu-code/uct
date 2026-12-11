@@ -83,7 +83,7 @@ const DIRECTIONS = {
     steps: [
       { name: "Старт и аналитика", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Прототипы." },
       { name: "Роли и учётные записи", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация." },
-      { name: "Разработка (смартапп)", stage: "docs", duration: 8, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение." },
+      { name: "Разработка (смартапп)", stage: "build", duration: 8, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение." },
       { name: "Разработка ПРИ", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Транскрибация." },
       { name: "ИБ: ПР по ИБ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека." },
       { name: "Тестирование", stage: "finish", duration: 9, importance: "Обязательный", parallel: false, speedup: "QA Tower." },
@@ -104,7 +104,7 @@ const TARGET_SCHEME = {
       title: "Проработка", time: "4 р/д", 
       sub: [ { name: "Сформировать и согласовать бизнес требования", time: "3 р/д" }, { name: "Разработать макеты (UI/UX)", time: "1 р/д" }, { name: "Согласовать Лист ИКИА, получить требования ИБ", time: "1 р/д" }, { name: "Согласовать инициативу с архитектурой", time: "1 р/д" }, { name: "Заполнить и согласовать карточку прототипа", time: "1 р/д" }, { name: "Проработать инфраструктуры", time: "? р/д", dashed: true } ],
       goal: "формирование бизнес-требования, согласовать с архитектурой площадку для реализации.",
-      speedup: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений."
+      speedup: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Прорабатываем с ИБ согласованный перечень типовых компонентов, шаблоны документов собираем автоматически через генератор документов. Согласованный ИКИА предзаполняется автоматически. Ускорение в части инфраструктуры за счет self-service калькулятор сайзинга, автоматизация заявок, автоматизация развертывания."
     },
     { 
       title: "Реализация", time: "10 р/д", 
@@ -129,7 +129,7 @@ const TARGET_SCHEME = {
 
 const TARGET_IMPROVEMENTS = [
   { title: "Подготовительный этап", text: "Собираем библиотеку типовых кейсов, оценкой трудозатрат. Выделением в разрезе компетенций и возможными отклонениями. Разрабатываем агента для проработки уникальных случаев. Собираем всё в self-service калькулятор, учитывающий ресурсный план." },
-  { title: "Проработка (БТ, Макеты, ИБ, Архитектура, Инфра)", text: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Согласованный ИКИА предзаполняется автоматически. Ускорение в части инфраструктуры за счет self-service калькулятор сайзинга, автоматизация заявок, автоматизация развертывания." },
+  { title: "Проработка (БТ, Макеты, ИБ, Архитектура, Инфра)", text: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Прорабатываем с ИБ согласованный перечень типовых компонентов, шаблоны документов собираем автоматически через генератор документов. Согласованный ИКИА предзаполняется автоматически. Ускорение в части инфраструктуры за счет self-service калькулятор сайзинга, автоматизация заявок, автоматизация развертывания." },
   { title: "Реализация (Разработка и Тестирование)", text: "Генерируем фронт и бэк на основании макетов и БТ. Пишем спеки и правила для кодогенерации. Используем единый комплект AI QA Tower: AI-агентов и готовые инструкции по запуску QA-пайплайнов." },
   { title: "Подготовка и согласование артефактов (ПР по ИБ, Интеграции, Документация)", text: "Дополняем генератор документов библиотекой заранее согласованных типовых компонентов ИБ. Скилл для подготовки ПРИ (транскрибация встреч). Генерируем документацию на основании проекта." },
   { title: "Завершение (ПСИ)", text: "Переиспользуем компоненты с согласованными настройками ИБ. Доказательства выполнения требований (протоколы, выгрузки) заранее формируем на стенде и направляем в ИБ. Готовим черновик программы ПСИ параллельно с разработкой." }
@@ -179,16 +179,19 @@ function renderMasthead() {
   for (const key in DIRECTIONS) {
     const d = DIRECTIONS[key];
     const map = byUnifiedStage(d.steps);
-    let totalEffort = 0;
-    let devEffort = 0;
     
-    for (const [, steps] of map) {
+    let totalEffort = 0;
+    let buildEffort = 0;
+    
+    for (const [stageId, steps] of map) {
       totalEffort += stageDurationEffort(steps);
-      devEffort += stageDurationEffort(steps.filter(s => s.isDev));
+      if (stageId === "build") {
+        buildEffort += stageDurationEffort(steps);
+      }
     }
     
     if (totalEffort > 0) {
-      percentages.push((devEffort / totalEffort) * 100);
+      percentages.push((buildEffort / totalEffort) * 100);
     }
   }
 
@@ -221,20 +224,21 @@ function renderSummary() {
   
   let totalOverview = 0;
   let totalEffort = 0;
-  let devOverview = 0;
-  let devEffort = 0;
+  let buildOverview = 0;
+  let buildEffort = 0;
 
-  for (const [, steps] of map) {
+  for (const [stageId, steps] of map) {
     totalOverview += stageDuration(steps);
     totalEffort += stageDurationEffort(steps);
 
-    const devSteps = steps.filter(s => s.isDev && isMandatory(s));
-    devOverview += stageDuration(devSteps);
-    devEffort += stageDurationEffort(devSteps);
+    if (stageId === "build") {
+      buildOverview += stageDuration(steps);
+      buildEffort += stageDurationEffort(steps);
+    }
   }
 
-  const devPercentOverview = totalOverview > 0 ? (devOverview / totalOverview) * 100 : 0;
-  const devPercentEffort = totalEffort > 0 ? (devEffort / totalEffort) * 100 : 0;
+  const devPercentOverview = totalOverview > 0 ? (buildOverview / totalOverview) * 100 : 0;
+  const devPercentEffort = totalEffort > 0 ? (buildEffort / totalEffort) * 100 : 0;
 
   document.getElementById("summary").innerHTML = `
     <div class="summary-card">
@@ -243,11 +247,11 @@ function renderSummary() {
     </div>
     <div class="summary-card">
       <div class="label">Доля разработки (Крит. путь)</div>
-      <div class="value">${devPercentOverview.toFixed(0)}% <small>(${fmt(devOverview)} ${d.unit})</small></div>
+      <div class="value">${devPercentOverview.toFixed(0)}% <small>(${fmt(buildOverview)} ${d.unit})</small></div>
     </div>
     <div class="summary-card">
       <div class="label">Доля разработки (Объем)</div>
-      <div class="value">${devPercentEffort.toFixed(0)}% <small>(${fmt(devEffort)} ${d.unit})</small></div>
+      <div class="value">${devPercentEffort.toFixed(0)}% <small>(${fmt(buildEffort)} ${d.unit})</small></div>
     </div>
   `;
 }
@@ -467,7 +471,6 @@ function renderTargetProcess() {
   // 3. ДЕТАЛИЗИРОВАННЫЙ ГАНТ (как в new.html)
   const ganttContainer = document.getElementById("targetGanttChart");
   
-  // Данные целевого процесса
   const targetRows = [
     { group: "Подготовительный", items: [
       { name: "Индикативная оценка", val: 0.5, isDev: false },
@@ -495,44 +498,11 @@ function renderTargetProcess() {
     ]}
   ];
 
-  let ganttHTML = '';
-  let totalTarget = 0;
-
-  targetRows.forEach(g => {
-    ganttHTML += `
-      <div class="target-gantt-group">
-        <div class="target-gantt-group-title">${g.group}</div>
-    `;
-    g.items.forEach(item => {
-      if (item.val > 0) totalTarget = Math.max(totalTarget, item.val); // для масштаба (условно)
-    });
-    g.items.forEach(item => {
-      ganttHTML += `
-        <div class="target-gantt-row">
-          <div class="target-gantt-row-label">${item.name}</div>
-          <div class="target-gantt-row-track">
-            <!-- Место для полоски, но так как это просто список, мы выведем длительность -->
-          </div>
-        </div>
-      `;
-    });
-    ganttHTML += `</div>`;
-  });
-
-  // Упрощённый вывод диаграммы Ганта для целевого процесса (как в new.html)
-  const allItems = [];
-  targetRows.forEach(g => g.items.forEach(i => allItems.push({ ...i, group: g.group })));
-  
-  // Считаем общую длину (для масштаба берем максимум из сумм по группам)
-  const groupSums = targetRows.map(g => g.items.reduce((a, i) => a + i.val, 0));
-  const maxGroupSum = Math.max(...groupSums);
-  
-  // Генерируем HTML для диаграммы (упрощенно)
   let chartHTML = `
     <div style="display: flex; margin-bottom: 16px; border-bottom: 1px solid #111; padding-bottom: 8px;">
       <div style="width: 250px; flex-shrink: 0; font-weight: 700; font-size: 0.8rem;">ЭТАП</div>
       <div style="flex: 1; display: flex; justify-content: space-between; font-size: 0.7rem; color: #666;">
-        ${Array.from({ length: 11 }, (_, i) => `<span>${(i * maxGroupSum / 10).toFixed(1)}</span>`).join('')}
+        ${Array.from({ length: 11 }, (_, i) => `<span>${(i * 15 / 10).toFixed(1)}</span>`).join('')}
       </div>
     </div>
   `;
@@ -543,12 +513,11 @@ function renderTargetProcess() {
         <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 12px;">${g.group}</div>
     `;
     
-    // Считаем start для каждого шага внутри группы
     let currentStart = 0;
     g.items.forEach(item => {
       if (item.val > 0) {
-        const widthPct = (item.val / maxGroupSum) * 100;
-        const leftPct = (currentStart / maxGroupSum) * 100;
+        const widthPct = (item.val / 15) * 100;
+        const leftPct = (currentStart / 15) * 100;
         
         chartHTML += `
           <div style="display: flex; align-items: center; margin-bottom: 8px; height: 24px;">
