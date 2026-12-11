@@ -471,38 +471,55 @@ function renderTargetProcess() {
   // 3. ДЕТАЛИЗИРОВАННЫЙ ГАНТ (как в new.html)
   const ganttContainer = document.getElementById("targetGanttChart");
   
+  // Данные целевого процесса с учетом последовательности (seq)
   const targetRows = [
     { group: "Подготовительный", items: [
-      { name: "Индикативная оценка", val: 0.5, isDev: false },
-      { name: "Заключение договора", val: 0, isDev: false }
+      { name: "Индикативная оценка", val: 0.5, seq: 1, isDev: false },
+      { name: "Заключение договора", val: 0, seq: 2, isDev: false }
     ]},
     { group: "Проработка", items: [
-      { name: "Бизнес-требования", val: 3, isDev: false },
-      { name: "Макеты (UI/UX)", val: 1, isDev: true },
-      { name: "Лист ИКИА, требования ИБ", val: 1, isDev: false },
-      { name: "Проработка с архитектурой и СЛ", val: 1, isDev: false },
-      { name: "Карточка прототипа", val: 1, isDev: false }
+      { name: "Бизнес-требования", val: 3, seq: 3, isDev: false },
+      { name: "Макеты (UI/UX)", val: 1, seq: 3, isDev: true },
+      { name: "Лист ИКИА, требования ИБ", val: 1, seq: 5, isDev: false },
+      { name: "Проработка с архитектурой и СЛ", val: 1, seq: 5, isDev: false },
+      { name: "Карточка прототипа", val: 1, seq: 5, isDev: false }
     ]},
     { group: "Реализация", items: [
-      { name: "Разработка", val: 10, isDev: true },
-      { name: "Тестирование", val: 10, isDev: false }
+      { name: "Разработка", val: 10, seq: 6, isDev: true },
+      { name: "Тестирование", val: 10, seq: 6, isDev: false }
     ]},
     { group: "Подготовка и согласование артефактов", items: [
-      { name: "ПР по ИБ", val: 15, isDev: false },
-      { name: "ПР по интеграции", val: 15, isDev: false },
-      { name: "Эксплуатационная документация", val: 1, isDev: false }
+      { name: "ПР по ИБ", val: 15, seq: 6, isDev: false },
+      { name: "ПР по интеграции", val: 15, seq: 6, isDev: false },
+      { name: "Эксплуатационная документация", val: 1, seq: 6, isDev: false }
     ]},
     { group: "Завершение", items: [
-      { name: "Проведение ПСИ", val: 0.5, isDev: false },
-      { name: "Оценка результатов, согласование карточки", val: 0.5, isDev: false }
+      { name: "Проведение ПСИ", val: 0.5, seq: 7, isDev: false },
+      { name: "Оценка результатов, согласование карточки", val: 0.5, seq: 8, isDev: false }
     ]}
   ];
+
+  // Вычисляем начала и концы шагов с учетом параллельности (одинаковый seq)
+  const seqs = [...new Set(targetRows.flatMap(g => g.items.map(i => i.seq)))].sort((a,b) => a-b);
+  const seqStart = {};
+  const seqLen = {};
+  let time = 0;
+  
+  seqs.forEach(q => {
+    const itemsInSeq = targetRows.flatMap(g => g.items).filter(i => i.seq === q);
+    seqLen[q] = Math.max(...itemsInSeq.map(i => i.val));
+    seqStart[q] = time;
+    time += seqLen[q];
+  });
+
+  // Пересчитываем финальную длительность с учетом всех последовательностей
+  const totalTarget = time;
 
   let chartHTML = `
     <div style="display: flex; margin-bottom: 16px; border-bottom: 1px solid #111; padding-bottom: 8px;">
       <div style="width: 250px; flex-shrink: 0; font-weight: 700; font-size: 0.8rem;">ЭТАП</div>
       <div style="flex: 1; display: flex; justify-content: space-between; font-size: 0.7rem; color: #666;">
-        ${Array.from({ length: 11 }, (_, i) => `<span>${(i * 15 / 10).toFixed(1)}</span>`).join('')}
+        ${Array.from({ length: 11 }, (_, i) => `<span>${(i * totalTarget / 10).toFixed(1)}</span>`).join('')}
       </div>
     </div>
   `;
@@ -513,26 +530,31 @@ function renderTargetProcess() {
         <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 12px;">${g.group}</div>
     `;
     
-    let currentStart = 0;
     g.items.forEach(item => {
-      if (item.val > 0) {
-        const widthPct = (item.val / 15) * 100;
-        const leftPct = (currentStart / 15) * 100;
-        
-        chartHTML += `
-          <div style="display: flex; align-items: center; margin-bottom: 8px; height: 24px;">
-            <div style="width: 250px; flex-shrink: 0; font-size: 0.85rem; padding-right: 16px;">${item.name}</div>
-            <div style="flex: 1; position: relative; height: 100%; background: #f0f0f0; border: 1px solid #ccc;">
-              <div style="position: absolute; left: ${leftPct}%; width: ${widthPct}%; height: 100%; background: ${item.isDev ? 'var(--accent)' : '#111'};"></div>
-              <div style="position: absolute; left: ${leftPct + widthPct}%; margin-left: 8px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 700; color: #666;">${item.val}</div>
-            </div>
+      const start = seqStart[item.seq];
+      const leftPct = (start / totalTarget) * 100;
+      const widthPct = (item.val / totalTarget) * 100;
+      
+      chartHTML += `
+        <div style="display: flex; align-items: center; margin-bottom: 8px; height: 24px;">
+          <div style="width: 250px; flex-shrink: 0; font-size: 0.85rem; padding-right: 16px;">${item.name}</div>
+          <div style="flex: 1; position: relative; height: 100%; background: #f0f0f0; border: 1px solid #ccc;">
+            <div style="position: absolute; left: ${leftPct}%; width: ${Math.max(widthPct, 0.5)}%; height: 100%; background: ${item.isDev ? 'var(--accent)' : '#111'};"></div>
+            <div style="position: absolute; left: ${leftPct + widthPct}%; margin-left: 8px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 700; color: #666;">${item.val}</div>
           </div>
-        `;
-        currentStart += item.val;
-      }
+        </div>
+      `;
     });
     chartHTML += `</div>`;
   });
+
+  // Итоговая строка
+  chartHTML += `
+    <div style="display: flex; justify-content: space-between; padding-top: 16px; border-top: 2px solid #111; margin-top: 16px; font-weight: 700;">
+      <span>ИТОГО ПО ВСЕМ ЭТАПАМ</span>
+      <span style="color: var(--accent); font-size: 1.2rem;">${totalTarget.toFixed(1)} р.д.</span>
+    </div>
+  `;
 
   ganttContainer.innerHTML = chartHTML;
 }
