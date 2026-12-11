@@ -52,27 +52,31 @@ const DIRECTIONS = {
     source: "Ускорение разработки → ЗНИ Склемин",
     unit: "нед.",
     steps: [
-      // ЭТАП: ПРОРАБОТКА (из листа "ЗНИ Склемин" - Проработка с вендором, Бюджетирование и Предварительное тестирование)
+      // ЭТАП: ПРОРАБОТКА
       { name: "Проработка с вендором (Концепт, Документация)", stage: "research", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "Использование готовых шаблонов ТЗ и ФТТ от вендора." },
       { name: "Бюджетирование, закупки (Лицензии, мощности)", stage: "research", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация процесса закупок и планирования мощностей." },
-      { name: "Предварительное тестирование (Сценарии, ПР по ИБ)", stage: "research", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Использование типовых сценариев тестирования ИБ." },
 
-      // ЭТАП: РЕАЛИЗАЦИЯ (из листа "ЗНИ Склемин" - Реализация ЗНИ: Разработка)
+      // ЭТАП: РЕАЛИЗАЦИЯ (Разработка)
       { name: "Проработка на дев стенде (Настройка СУБД, подготовка алгоритма)", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация развертывания СУБД и настройки среды." },
       { name: "Переработка аутентификации", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Использование готовых модулей аутентификации." },
       { name: "Перевод решения на MSA (dev)", stage: "build", duration: 5.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерация микросервисной архитектуры с помощью ИИ." },
       { name: "Тестирование на Dev стенде", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "AI QA Tower: автоматизированные проверки." },
       { name: "Перевод на тест/препрод", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация CI/CD пайплайнов." },
 
-      // ЭТАП: ПОДГОТОВКА И СОГЛАСОВАНИЕ АРТЕФАКТОВ (из листа "ЗНИ Склемин" - Реализация ЗНИ: Документация и Тестирование)
+      // ЭТАП: ПОДГОТОВКА И СОГЛАСОВАНИЕ АРТЕФАКТОВ (Документы и тесты)
+      { name: "Согласование заполненного опросника вендором по требованиям ИБ", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Предзаполнение ответов на типовые вопросы ИБ." },
+      { name: "Разработка тестовых сценариев", stage: "docs", duration: 7.1, importance: "Обязательный", parallel: true, speedup: "Генерация тест-кейсов на основе ТЗ." },
+      { name: "Написание документации (ПР по ИБ)", stage: "docs", duration: 5.9, importance: "Обязательный", parallel: true, speedup: "Использование библиотеки согласованных компонентов ИБ." },
+      { name: "Получение закупленных лицензий", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Ускорение процесса закупки и логистики." },
+      
       { name: "Обновление пакета эксплуатационной документации", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Генерация документации на основе кода." },
-      { name: "Прохождение ПМИ, доработка системы по замечаниям", stage: "docs", duration: 8.0, importance: "Обязательный", parallel: true, speedup: "Использование ИИ для анализа логов и автоисправлений." },
+      { name: "Прохождение ПМИ, доработка системы по замечаниям", stage: "docs", duration: 8.6, importance: "Обязательный", parallel: true, speedup: "Использование ИИ для анализа логов и автоисправлений." },
       { name: "Подготовительные настройки по миграции ОС", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Типовые скрипты миграции." },
-      { name: "Выполнение настроек ОС", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Ansible-плейбуки для настройки ОС." },
-      { name: "Выполнение бекапов ОС", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматическое резервное копирование." },
+      { name: "Выполнение настроек ОС", stage: "docs", duration: 3.3, importance: "Обязательный", parallel: true, speedup: "Ansible-плейбуки для настройки ОС." },
+      { name: "Выполнение бекапов ОС", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автоматическое резервное копирование." },
       { name: "Перенос на прод, исправление замечаний", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация деплоя." },
-      { name: "Проведение регрессионного тестирования", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизированные регрессионные тесты." },
-      { name: "Исправление замечаний", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Быстрый цикл фиксов." },
+      { name: "Проведение регрессионного тестирования", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Автоматизированные регрессионные тесты." },
+      { name: "Исправление замечаний", stage: "docs", duration: 4.3, importance: "Обязательный", parallel: true, speedup: "Быстрый цикл фиксов." },
     ],
   },
 
