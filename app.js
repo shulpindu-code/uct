@@ -129,7 +129,7 @@ const TARGET_SCHEME = {
 
 const TARGET_IMPROVEMENTS = [
   { title: "Подготовительный этап", text: "Собираем библиотеку типовых кейсов, оценкой трудозатрат. Выделением в разрезе компетенций и возможными отклонениями. Разрабатываем агента для проработки уникальных случаев. Собираем всё в self-service калькулятор, учитывающий ресурсный план." },
-  { title: "Проработка (БТ, Макеты, ИБ, Архитектура)", text: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Согласованный ИКИА предзаполняется автоматически." },
+  { title: "Проработка (БТ, Макеты, ИБ, Архитектура, Инфра)", text: "Проработку БТ реализуем за две рабочие встречи. Прорабатываем с архитектурой и СЛ типовые решения, чтобы они полностью покрывались деревьями принятия решений. Согласованный ИКИА предзаполняется автоматически. Ускорение в части инфраструктуры за счет self-service калькулятор сайзинга, автоматизация заявок, автоматизация развертывания." },
   { title: "Реализация (Разработка и Тестирование)", text: "Генерируем фронт и бэк на основании макетов и БТ. Пишем спеки и правила для кодогенерации. Используем единый комплект AI QA Tower: AI-агентов и готовые инструкции по запуску QA-пайплайнов." },
   { title: "Подготовка и согласование артефактов (ПР по ИБ, Интеграции, Документация)", text: "Дополняем генератор документов библиотекой заранее согласованных типовых компонентов ИБ. Скилл для подготовки ПРИ (транскрибация встреч). Генерируем документацию на основании проекта." },
   { title: "Завершение (ПСИ)", text: "Переиспользуем компоненты с согласованными настройками ИБ. Доказательства выполнения требований (протоколы, выгрузки) заранее формируем на стенде и направляем в ИБ. Готовим черновик программы ПСИ параллельно с разработкой." }
@@ -151,12 +151,12 @@ function byUnifiedStage(steps) {
   return map;
 }
 
-// УНИВЕРСАЛЬНАЯ ЛОГИКА ОБЪЕМА (Сумма всех обязательных)
+// ОБЪЕМ
 function stageDurationEffort(steps) {
   return steps.filter(isMandatory).filter(s => s.duration != null).reduce((a, s) => a + s.duration, 0);
 }
 
-// УНИВЕРСАЛЬНАЯ ЛОГИКА КРИТИЧЕСКОГО ПУТИ (Последовательные + Максимум из параллельных)
+// КРИТИЧЕСКИЙ ПУТЬ
 function stageDuration(steps) {
   const valid = steps.filter(isMandatory).filter(s => s.duration != null);
   if (!valid.length) return 0;
@@ -464,46 +464,108 @@ function renderTargetProcess() {
     </li>
   `).join('');
 
+  // 3. ДЕТАЛИЗИРОВАННЫЙ ГАНТ (как в new.html)
   const ganttContainer = document.getElementById("targetGanttChart");
   
-  const rows = UNIFIED_STAGES.map(stage => ({
-    name: stage.name,
-    dur: stage.targetDays
-  }));
-  
-  const totalTarget = rows.reduce((a, r) => a + r.dur, 0);
-  const ticks = Array.from({ length: 11 }, (_, i) => (totalTarget / 10 * i).toFixed(1).replace(/\.0$/, ""));
-  
-  let ganttHTML = `
-    <div class="gantt-scale">
-      <div class="gantt-scale-label">Этап / р.д.</div>
-      <div class="gantt-scale-ticks">${ticks.map(t => `<span>${t}</span>`).join("")}</div>
-    </div>
-  `;
-  
-  let cumulative = 0;
-  rows.forEach(r => {
-    const leftPct = (cumulative / totalTarget) * 100;
-    const widthPct = (r.dur / totalTarget) * 100;
-    cumulative += r.dur;
-    
+  // Данные целевого процесса
+  const targetRows = [
+    { group: "Подготовительный", items: [
+      { name: "Индикативная оценка", val: 0.5, isDev: false },
+      { name: "Заключение договора", val: 0, isDev: false }
+    ]},
+    { group: "Проработка", items: [
+      { name: "Бизнес-требования", val: 3, isDev: false },
+      { name: "Макеты (UI/UX)", val: 1, isDev: true },
+      { name: "Лист ИКИА, требования ИБ", val: 1, isDev: false },
+      { name: "Проработка с архитектурой и СЛ", val: 1, isDev: false },
+      { name: "Карточка прототипа", val: 1, isDev: false }
+    ]},
+    { group: "Реализация", items: [
+      { name: "Разработка", val: 10, isDev: true },
+      { name: "Тестирование", val: 10, isDev: false }
+    ]},
+    { group: "Подготовка и согласование артефактов", items: [
+      { name: "ПР по ИБ", val: 15, isDev: false },
+      { name: "ПР по интеграции", val: 15, isDev: false },
+      { name: "Эксплуатационная документация", val: 1, isDev: false }
+    ]},
+    { group: "Завершение", items: [
+      { name: "Проведение ПСИ", val: 0.5, isDev: false },
+      { name: "Оценка результатов, согласование карточки", val: 0.5, isDev: false }
+    ]}
+  ];
+
+  let ganttHTML = '';
+  let totalTarget = 0;
+
+  targetRows.forEach(g => {
     ganttHTML += `
-      <div class="gantt-chart-row">
-        <div class="gantt-chart-row-label"><span>${r.name}</span><small>${fmt(r.dur)} р.д.</small></div>
-        <div class="gantt-chart-row-track">
-          <div class="gantt-chart-bar effort" style="left:${leftPct}%; width:${Math.max(widthPct, 0.5)}%;">
-            ${widthPct > 6 ? `<span class="gantt-chart-bar-label">${fmt(r.dur)}</span>` : ""}
+      <div class="target-gantt-group">
+        <div class="target-gantt-group-title">${g.group}</div>
+    `;
+    g.items.forEach(item => {
+      if (item.val > 0) totalTarget = Math.max(totalTarget, item.val); // для масштаба (условно)
+    });
+    g.items.forEach(item => {
+      ganttHTML += `
+        <div class="target-gantt-row">
+          <div class="target-gantt-row-label">${item.name}</div>
+          <div class="target-gantt-row-track">
+            <!-- Место для полоски, но так как это просто список, мы выведем длительность -->
           </div>
         </div>
-      </div>
-    `;
+      `;
+    });
+    ganttHTML += `</div>`;
   });
+
+  // Упрощённый вывод диаграммы Ганта для целевого процесса (как в new.html)
+  const allItems = [];
+  targetRows.forEach(g => g.items.forEach(i => allItems.push({ ...i, group: g.group })));
   
-  ganttHTML += `
-    <div class="gantt-chart-total"><span>Итого по всем этапам</span><span class="gantt-chart-total-value">${fmt(totalTarget)} р.д.</span></div>
+  // Считаем общую длину (для масштаба берем максимум из сумм по группам)
+  const groupSums = targetRows.map(g => g.items.reduce((a, i) => a + i.val, 0));
+  const maxGroupSum = Math.max(...groupSums);
+  
+  // Генерируем HTML для диаграммы (упрощенно)
+  let chartHTML = `
+    <div style="display: flex; margin-bottom: 16px; border-bottom: 1px solid #111; padding-bottom: 8px;">
+      <div style="width: 250px; flex-shrink: 0; font-weight: 700; font-size: 0.8rem;">ЭТАП</div>
+      <div style="flex: 1; display: flex; justify-content: space-between; font-size: 0.7rem; color: #666;">
+        ${Array.from({ length: 11 }, (_, i) => `<span>${(i * maxGroupSum / 10).toFixed(1)}</span>`).join('')}
+      </div>
+    </div>
   `;
-  
-  ganttContainer.innerHTML = ganttHTML;
+
+  targetRows.forEach(g => {
+    chartHTML += `
+      <div style="margin-bottom: 24px;">
+        <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 12px;">${g.group}</div>
+    `;
+    
+    // Считаем start для каждого шага внутри группы
+    let currentStart = 0;
+    g.items.forEach(item => {
+      if (item.val > 0) {
+        const widthPct = (item.val / maxGroupSum) * 100;
+        const leftPct = (currentStart / maxGroupSum) * 100;
+        
+        chartHTML += `
+          <div style="display: flex; align-items: center; margin-bottom: 8px; height: 24px;">
+            <div style="width: 250px; flex-shrink: 0; font-size: 0.85rem; padding-right: 16px;">${item.name}</div>
+            <div style="flex: 1; position: relative; height: 100%; background: #f0f0f0; border: 1px solid #ccc;">
+              <div style="position: absolute; left: ${leftPct}%; width: ${widthPct}%; height: 100%; background: ${item.isDev ? 'var(--accent)' : '#111'};"></div>
+              <div style="position: absolute; left: ${leftPct + widthPct}%; margin-left: 8px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 700; color: #666;">${item.val}</div>
+            </div>
+          </div>
+        `;
+        currentStart += item.val;
+      }
+    });
+    chartHTML += `</div>`;
+  });
+
+  ganttContainer.innerHTML = chartHTML;
 }
 
 // ============================================================
