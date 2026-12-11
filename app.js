@@ -52,23 +52,27 @@ const DIRECTIONS = {
     source: "Ускорение разработки → ЗНИ Склемин",
     unit: "нед.",
     steps: [
-      { name: "Построить/Скорректировать Vision продукта", stage: "prep", duration: 3.0, importance: "Опциональный", parallel: true, speedup: "Можно не делать для маленьких разработок." },
-      { name: "Сформировать драфт бэклога и дорожной карты", stage: "prep", duration: 1.0, importance: "Обязательный", parallel: false, speedup: "Шаблон дорожной карты." },
-      
-      { name: "Согласовать инициативу с архитектурой", stage: "research", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Проверка пересечений по реестру." },
-      { name: "Выделение менеджера Прототипа (РП)", stage: "research", duration: 0.5, importance: "Обязательный", parallel: true, speedup: "Определение сотрудника на роль." },
-      { name: "Уточнение бэклога, критерии приёмки", stage: "research", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Шаблон критериев приёмки." },
-      { name: "Подписание Заказа на разработку", stage: "research", duration: 1.0, importance: "Обязательный", parallel: false, speedup: "Шаблонизировать договор." },
-      
-      { name: "Kick-off проектной команды", stage: "build", duration: 0.5, importance: "Обязательный", parallel: false, speedup: "Шаблон Kick-off." },
-      { name: "Декомпозиция бэклога на таски", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизировать декомпозицию." },
-      { name: "Итерационное создание продукта", stage: "build", duration: 8.0, importance: "Обязательный", parallel: false, isDev: true, speedup: "Генерировать фронт и бэк; автоматизация пайплайнов." },
-      { name: "Формирование тех. документации (ТЗ-ФТТ)", stage: "build", duration: 6.0, importance: "Обязательный", parallel: true, speedup: "Предзаполнять ПР по ИБ автоматически." },
-      { name: "Тестирование продукта", stage: "build", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация тестирования." },
-      
-      { name: "Оценка результатов, Карточка", stage: "finish", duration: 1.0, importance: "Обязательный", parallel: false, speedup: "Шаблон Карточки результатов." },
-      { name: "Командная ретроспектива", stage: "finish", duration: 0.5, importance: "Обязательный", parallel: true, speedup: "Шаблон ретроспективы." },
-      { name: "Сбор обратной связи", stage: "finish", duration: 0.5, importance: "Обязательный", parallel: true, speedup: "Автоматизация сбора ОС." },
+      // ЭТАП: ПРОРАБОТКА (из листа "ЗНИ Склемин" - Проработка с вендором, Бюджетирование и Предварительное тестирование)
+      { name: "Проработка с вендором (Концепт, Документация)", stage: "research", duration: 2.0, importance: "Обязательный", parallel: false, speedup: "Использование готовых шаблонов ТЗ и ФТТ от вендора." },
+      { name: "Бюджетирование, закупки (Лицензии, мощности)", stage: "research", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация процесса закупок и планирования мощностей." },
+      { name: "Предварительное тестирование (Сценарии, ПР по ИБ)", stage: "research", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Использование типовых сценариев тестирования ИБ." },
+
+      // ЭТАП: РЕАЛИЗАЦИЯ (из листа "ЗНИ Склемин" - Реализация ЗНИ: Разработка)
+      { name: "Проработка на дев стенде (Настройка СУБД, подготовка алгоритма)", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация развертывания СУБД и настройки среды." },
+      { name: "Переработка аутентификации", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Использование готовых модулей аутентификации." },
+      { name: "Перевод решения на MSA (dev)", stage: "build", duration: 5.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Генерация микросервисной архитектуры с помощью ИИ." },
+      { name: "Тестирование на Dev стенде", stage: "build", duration: 2.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "AI QA Tower: автоматизированные проверки." },
+      { name: "Перевод на тест/препрод", stage: "build", duration: 1.0, importance: "Обязательный", parallel: true, isDev: true, speedup: "Автоматизация CI/CD пайплайнов." },
+
+      // ЭТАП: ПОДГОТОВКА И СОГЛАСОВАНИЕ АРТЕФАКТОВ (из листа "ЗНИ Склемин" - Реализация ЗНИ: Документация и Тестирование)
+      { name: "Обновление пакета эксплуатационной документации", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Генерация документации на основе кода." },
+      { name: "Прохождение ПМИ, доработка системы по замечаниям", stage: "docs", duration: 8.0, importance: "Обязательный", parallel: true, speedup: "Использование ИИ для анализа логов и автоисправлений." },
+      { name: "Подготовительные настройки по миграции ОС", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Типовые скрипты миграции." },
+      { name: "Выполнение настроек ОС", stage: "docs", duration: 3.0, importance: "Обязательный", parallel: true, speedup: "Ansible-плейбуки для настройки ОС." },
+      { name: "Выполнение бекапов ОС", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматическое резервное копирование." },
+      { name: "Перенос на прод, исправление замечаний", stage: "docs", duration: 1.0, importance: "Обязательный", parallel: true, speedup: "Автоматизация деплоя." },
+      { name: "Проведение регрессионного тестирования", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Автоматизированные регрессионные тесты." },
+      { name: "Исправление замечаний", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Быстрый цикл фиксов." },
     ],
   },
 
@@ -136,7 +140,7 @@ const state = {
   currentDirection: "pbot",
   currentChartSlide: 0,
   collapsed: new Set(),
-  expandedScheme: new Set(), // Для хранения раскрытых этапов схемы
+  expandedScheme: new Set(),
 };
 
 const fmt = (n) => (n == null ? "—" : Number(n).toFixed(1).replace(/\.0$/, ""));
@@ -396,14 +400,12 @@ function initCarousel() {
 // РЕНДЕР: ЦЕЛЕВОЙ ПРОЦЕСС
 // ============================================================
 function renderTargetProcess() {
-  // 1. Схема процесса (с аккордеоном)
   const schemeContainer = document.getElementById("targetFlow");
   
   const html = TARGET_SCHEME["pbot"].map((node, index) => {
     const isLast = index === TARGET_SCHEME["pbot"].length - 1;
     const isExpanded = state.expandedScheme.has(index);
     
-    // Контент, который скрыт, если этап не раскрыт
     const hiddenContent = `
       <div class="flow-node-content" style="display: ${isExpanded ? 'block' : 'none'};">
         <div class="flow-sub-steps">
@@ -438,17 +440,15 @@ function renderTargetProcess() {
   
   schemeContainer.innerHTML = `<div class="flow-container" style="align-items: stretch;">${html}</div>`;
 
-  // Добавляем обработчики кликов на заголовки этапов
   schemeContainer.querySelectorAll('.flow-node-header').forEach(header => {
     header.addEventListener('click', () => {
       const idx = parseInt(header.dataset.idx, 10);
       if (state.expandedScheme.has(idx)) state.expandedScheme.delete(idx);
       else state.expandedScheme.add(idx);
-      renderTargetProcess(); // Перерисовываем схему
+      renderTargetProcess();
     });
   });
 
-  // 2. Блок "Как достигаем ускорения"
   const impList = document.getElementById("improvementsList");
   impList.innerHTML = TARGET_IMPROVEMENTS.map(imp => `
     <li style="display: grid; grid-template-columns: 300px 1fr; gap: 24px; border-bottom: 1px solid var(--line); padding-bottom: 16px;">
@@ -457,7 +457,6 @@ function renderTargetProcess() {
     </li>
   `).join('');
 
-  // 3. ВЕРХНЕУРОВНЕВЫЙ ГАНТ (5 этапов)
   const ganttContainer = document.getElementById("targetGanttChart");
   
   const rows = UNIFIED_STAGES.map(stage => ({
