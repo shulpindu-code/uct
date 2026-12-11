@@ -79,15 +79,15 @@ const DIRECTIONS = {
     id: "hr",
     title: "HR Аналитика",
     source: "hr-analitika-slide.html",
-    unit: "дн.",
+    unit: "нед.",
     steps: [
-      { name: "Старт и аналитика", stage: "research", duration: 11, importance: "Обязательный", parallel: false, speedup: "Прототипы." },
-      { name: "Роли и учётные записи", stage: "research", duration: 23, importance: "Обязательный", parallel: true, speedup: "Автоматизация." },
-      { name: "Разработка (смартапп)", stage: "build", duration: 8, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение." },
-      { name: "Разработка ПРИ", stage: "docs", duration: 20, importance: "Обязательный", parallel: true, speedup: "Транскрибация." },
-      { name: "ИБ: ПР по ИБ", stage: "docs", duration: 26, importance: "Обязательный", parallel: true, speedup: "Библиотека." },
-      { name: "Тестирование", stage: "finish", duration: 9, importance: "Обязательный", parallel: false, speedup: "QA Tower." },
-      { name: "Пауза", stage: "finish", duration: 17, importance: "Опциональный", parallel: false, speedup: "Убрать паузу." },
+      { name: "Старт и аналитика", stage: "research", duration: 2.2, importance: "Обязательный", parallel: false, speedup: "Прототипы." }, // 11/5
+      { name: "Роли и учётные записи", stage: "research", duration: 4.6, importance: "Обязательный", parallel: true, speedup: "Автоматизация." }, // 23/5
+      { name: "Разработка (смартапп)", stage: "build", duration: 1.6, importance: "Обязательный", parallel: false, isDev: true, speedup: "Ускорение." }, // 8/5
+      { name: "Разработка ПРИ", stage: "docs", duration: 4.0, importance: "Обязательный", parallel: true, speedup: "Транскрибация." }, // 20/5
+      { name: "ИБ: ПР по ИБ", stage: "docs", duration: 5.2, importance: "Обязательный", parallel: true, speedup: "Библиотека." }, // 26/5
+      { name: "Тестирование", stage: "finish", duration: 1.8, importance: "Обязательный", parallel: false, speedup: "QA Tower." }, // 9/5
+      { name: "Пауза", stage: "finish", duration: 3.4, importance: "Опциональный", parallel: false, speedup: "Убрать паузу." }, // 17/5
     ],
   },
 };
@@ -468,10 +468,9 @@ function renderTargetProcess() {
     </li>
   `).join('');
 
-  // 3. ДЕТАЛИЗИРОВАННЫЙ ГАНТ (как в new.html)
+  // 3. ДЕТАЛИЗИРОВАННЫЙ ГАНТ (с учетом параллельности)
   const ganttContainer = document.getElementById("targetGanttChart");
   
-  // Данные целевого процесса с учетом последовательности (seq)
   const targetRows = [
     { group: "Подготовительный", items: [
       { name: "Индикативная оценка", val: 0.5, seq: 1, isDev: false },
@@ -499,7 +498,6 @@ function renderTargetProcess() {
     ]}
   ];
 
-  // Вычисляем начала и концы шагов с учетом параллельности (одинаковый seq)
   const seqs = [...new Set(targetRows.flatMap(g => g.items.map(i => i.seq)))].sort((a,b) => a-b);
   const seqStart = {};
   const seqLen = {};
@@ -512,7 +510,6 @@ function renderTargetProcess() {
     time += seqLen[q];
   });
 
-  // Пересчитываем финальную длительность с учетом всех последовательностей
   const totalTarget = time;
 
   let chartHTML = `
@@ -548,7 +545,6 @@ function renderTargetProcess() {
     chartHTML += `</div>`;
   });
 
-  // Итоговая строка
   chartHTML += `
     <div style="display: flex; justify-content: space-between; padding-top: 16px; border-top: 2px solid #111; margin-top: 16px; font-weight: 700;">
       <span>ИТОГО ПО ВСЕМ ЭТАПАМ</span>
